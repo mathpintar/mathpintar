@@ -1,1436 +1,1568 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" class="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CERDIK MATEMATIK</title>
-
-  <!-- Font -->
-  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)">
-  <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap)" rel="stylesheet">
-
-  <!-- React -->
-  <script crossorigin src="[unpkg.com](https://unpkg.com/react@18/umd/react.development.js)"></script>
-  <script crossorigin src="[unpkg.com](https://unpkg.com/react-dom@18/umd/react-dom.development.js)"></script>
-
-  <!-- Babel -->
-  <script src="[unpkg.com](https://unpkg.com/@babel/standalone/babel.min.js)"></script>
-
-  <!-- Tailwind -->
-  <script src="[cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['"Baloo 2"', 'cursive'],
-            body: ['Nunito', 'sans-serif']
-          },
-          colors: {
-            brand: {
-              yellow: '#FFD93D',
-              orange: '#FF9F1C',
-              pink: '#FF5DA2',
-              purple: '#7C5CFF',
-              blue: '#38BDF8',
-              mint: '#34D399',
-              soft: '#F8FBFF',
-              ink: '#20304A'
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bijak Matematik - Aplikasi Matematik Sekolah Rendah</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        fun: ['Fredoka', 'sans-serif'],
+                    },
+                }
             }
-          },
-          keyframes: {
-            pop: {
-              '0%': { transform: 'scale(0.95)', opacity: 0.8 },
-              '60%': { transform: 'scale(1.05)', opacity: 1 },
-              '100%': { transform: 'scale(1)', opacity: 1 }
-            },
-            shake: {
-              '0%,100%': { transform: 'translateX(0)' },
-              '20%': { transform: 'translateX(-5px)' },
-              '40%': { transform: 'translateX(5px)' },
-              '60%': { transform: 'translateX(-3px)' },
-              '80%': { transform: 'translateX(3px)' }
-            },
-            floaty: {
-              '0%,100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-6px)' }
-            },
-            glow: {
-              '0%,100%': { boxShadow: '0 0 0 rgba(124,92,255,0)' },
-              '50%': { boxShadow: '0 0 25px rgba(124,92,255,0.25)' }
-            }
-          },
-          animation: {
-            pop: 'pop 0.25s ease-out',
-            shake: 'shake 0.3s ease-in-out',
-            floaty: 'floaty 2s ease-in-out infinite',
-            glow: 'glow 1.8s ease-in-out infinite'
-          }
         }
-      }
-    }
-  </script>
+    </script>
 
-  <style>
-    html, body, #root {
-      height: 100%;
-    }
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-    body {
-      font-family: 'Nunito', sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(255,217,61,0.25), transparent 30%),
-        radial-gradient(circle at top right, rgba(124,92,255,0.18), transparent 30%),
-        radial-gradient(circle at bottom left, rgba(52,211,153,0.18), transparent 30%),
-        linear-gradient(180deg, #f9fbff 0%, #eef7ff 100%);
-      color: #20304A;
-    }
-
-    .title-font {
-      font-family: 'Baloo 2', cursive;
-    }
-
-    .math-grid-bg {
-      background-image:
-        linear-gradient(rgba(56,189,248,0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56,189,248,0.07) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-
-    .no-select {
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .question-mono {
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum";
-    }
-
-    .carry-small {
-      min-height: 20px;
-      font-size: 0.85rem;
-      line-height: 1rem;
-    }
-
-    .digit-box {
-      width: 44px;
-      height: 52px;
-    }
-
-    @media (min-width: 768px) {
-      .digit-box {
-        width: 54px;
-        height: 62px;
-      }
-    }
-
-    .division-cell {
-      width: 44px;
-      height: 52px;
-    }
-
-    @media (min-width: 768px) {
-      .division-cell {
-        width: 50px;
-        height: 58px;
-      }
-    }
-
-    .scrollbar-hide::-webkit-scrollbar {
-      display: none;
-    }
-
-    .scrollbar-hide {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
+    <!-- Custom Style & Glassmorphism -->
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        h1, h2, h3, .font-fun {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .btn-playful {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-playful:hover {
+            transform: scale(1.05) translateY(-2px);
+        }
+        .btn-playful:active {
+            transform: scale(0.95) translateY(1px);
+        }
+    </style>
 </head>
-<body>
-  <div id="root"></div>
-
-  <script type="text/babel">
-    const { useEffect, useMemo, useRef, useState } = React;
-
-    /******************************************************************
-     * constants/appConfig
-     ******************************************************************/
-    const TOPICS = [
-      { id: 'add', label: 'Tambah', icon: '➕', color: 'bg-pink-400' },
-      { id: 'subtract', label: 'Tolak', icon: '➖', color: 'bg-blue-400' },
-      { id: 'multiply', label: 'Darab', icon: '✖️', color: 'bg-mint-400' },
-      { id: 'divide', label: 'Bahagi', icon: '➗', color: 'bg-purple-400' }
-    ];
-
-    const LEVELS = [
-      { id: 'easy', label: 'Mudah' },
-      { id: 'medium', label: 'Sederhana' },
-      { id: 'pro', label: 'Pro' }
-    ];
-
-    const QUESTION_COUNTS = [10, 20, 50];
-
-    const STORAGE_KEYS = {
-      SETTINGS: 'cerdik_matematik_settings',
-      BEST: 'cerdik_matematik_best_scores',
-      HISTORY: 'cerdik_matematik_history'
-    };
-
-    /******************************************************************
-     * utils/storage
-     ******************************************************************/
-    const storage = {
-      get(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch {
-          return fallback;
-        }
-      },
-      set(key, value) {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch {}
-      }
-    };
-
-    /******************************************************************
-     * utils/helpers
-     ******************************************************************/
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function padDigits(num) {
-      return String(num).split('');
-    }
-
-    function digitsReversed(num) {
-      return String(num).split('').reverse();
-    }
-
-    function countDigits(n) {
-      return String(Math.abs(n)).length;
-    }
-
-    function formatTime(seconds) {
-      const m = Math.floor(seconds / 60);
-      const s = seconds % 60;
-      return `${m}:${String(s).padStart(2, '0')}`;
-    }
-
-    function motivationalMessage(percent) {
-      if (percent === 100) return 'Hebat! Semua betul!';
-      if (percent >= 80) return 'Bagus! Kamu sangat cerdik!';
-      if (percent >= 60) return 'Baik! Teruskan usaha!';
-      return 'Cuba lagi! Kamu pasti boleh!';
-    }
-
-    function questionKey(q) {
-      return `${q.topic}|${q.level}|${q.a}|${q.b}|${q.operator}`;
-    }
-
-    function getOperationResult(a, b, topic) {
-      switch (topic) {
-        case 'add': return a + b;
-        case 'subtract': return a - b;
-        case 'multiply': return a * b;
-        case 'divide': return Math.floor(a / b);
-        default: return 0;
-      }
-    }
-
-    /******************************************************************
-     * utils/audio
-     ******************************************************************/
-    function playTone(type = 'correct') {
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioContext();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        if (type === 'correct') {
-          osc.frequency.setValueAtTime(660, ctx.currentTime);
-          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.08);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.24);
-        } else {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(280, ctx.currentTime);
-          osc.frequency.setValueAtTime(180, ctx.currentTime + 0.16);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.20);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.22);
-        }
-      } catch {}
-    }
-
-    /******************************************************************
-     * logic/generator
-     ******************************************************************/
-    function generateAddition(level) {
-      let a, b;
-      if (level === 'easy') {
-        a = randInt(10, 59);
-        b = randInt(1, 29);
-      } else if (level === 'medium') {
-        a = randInt(20, 99);
-        b = randInt(20, 99);
-      } else {
-        a = randInt(100, 999);
-        b = randInt(100, 999);
-      }
-
-      const result = a + b;
-      const carryMap = getAdditionCarryMap(a, b);
-
-      return {
-        topic: 'add',
-        operator: '+',
-        a,
-        b,
-        answer: String(result),
-        answerDigitsReversed: digitsReversed(result),
-        verticalDigits: Math.max(countDigits(a), countDigits(b), countDigits(result)),
-        carryMap,
-        borrowMap: [],
-        meta: {}
-      };
-    }
-
-    function getAdditionCarryMap(a, b) {
-      const aDigits = String(a).split('').reverse().map(Number);
-      const bDigits = String(b).split('').reverse().map(Number);
-      const len = Math.max(aDigits.length, bDigits.length);
-      const carryMap = Array(len).fill('');
-
-      let carry = 0;
-      for (let i = 0; i < len; i++) {
-        const sum = (aDigits[i] || 0) + (bDigits[i] || 0) + carry;
-        const nextCarry = sum >= 10 ? 1 : 0;
-        carryMap[i + 1] = nextCarry ? '1' : '';
-        carry = nextCarry;
-      }
-      return carryMap;
-    }
-
-    function generateSubtraction(level) {
-      let a, b;
-      if (level === 'easy') {
-        a = randInt(20, 99);
-        b = randInt(1, a - 1);
-      } else if (level === 'medium') {
-        a = randInt(50, 199);
-        b = randInt(20, a - 1);
-      } else {
-        a = randInt(200, 999);
-        b = randInt(100, a - 1);
-      }
-
-      const result = a - b;
-      const borrowMap = getBorrowMap(a, b);
-
-      return {
-        topic: 'subtract',
-        operator: '-',
-        a,
-        b,
-        answer: String(result),
-        answerDigitsReversed: digitsReversed(result),
-        verticalDigits: Math.max(countDigits(a), countDigits(b), countDigits(result)),
-        carryMap: [],
-        borrowMap,
-        meta: {}
-      };
-    }
-
-    function getBorrowMap(a, b) {
-      const aDigits = String(a).split('').map(Number);
-      const bDigits = String(b).split('').map(Number);
-      const len = Math.max(aDigits.length, bDigits.length);
-      const top = Array(len).fill(0);
-      const bottom = Array(len).fill(0);
-
-      for (let i = 0; i < aDigits.length; i++) {
-        top[len - aDigits.length + i] = aDigits[i];
-      }
-      for (let i = 0; i < bDigits.length; i++) {
-        bottom[len - bDigits.length + i] = bDigits[i];
-      }
-
-      const borrowMap = Array(len).fill('');
-      const workingTop = [...top];
-
-      for (let i = len - 1; i >= 0; i--) {
-        if (workingTop[i] < bottom[i]) {
-          let j = i - 1;
-          while (j >= 0 && workingTop[j] === 0) {
-            workingTop[j] = 9;
-            j--;
-          }
-          if (j >= 0) {
-            workingTop[j] -= 1;
-            workingTop[i] += 10;
-            borrowMap[i] = '1';
-          }
-        }
-      }
-
-      return borrowMap;
-    }
-
-    function generateMultiplication(level) {
-      let a, b;
-      if (level === 'easy') {
-        a = randInt(2, 9);
-        b = randInt(2, 9);
-      } else if (level === 'medium') {
-        a = randInt(10, 99);
-        b = randInt(2, 9);
-      } else {
-        a = randInt(10, 99);
-        b = randInt(10, 99);
-      }
-
-      const result = a * b;
-      const steps = getMultiplicationSteps(a, b);
-
-      return {
-        topic: 'multiply',
-        operator: '×',
-        a,
-        b,
-        answer: String(result),
-        answerDigitsReversed: digitsReversed(result),
-        verticalDigits: Math.max(countDigits(a), countDigits(b), countDigits(result)),
-        carryMap: [],
-        borrowMap: [],
-        meta: { steps }
-      };
-    }
-
-    function getMultiplicationSteps(a, b) {
-      const bDigits = String(b).split('').reverse().map(Number);
-      return bDigits.map((digit, idx) => ({
-        digit,
-        partial: a * digit,
-        shifted: String(a * digit) + '0'.repeat(idx)
-      }));
-    }
-
-    function generateDivision(level) {
-      let divisor, quotient, remainder = 0, dividend;
-
-      if (level === 'easy') {
-        divisor = randInt(2, 9);
-        quotient = randInt(2, 20);
-        remainder = 0;
-      } else if (level === 'medium') {
-        divisor = randInt(2, 9);
-        quotient = randInt(10, 99);
-        remainder = randInt(0, divisor - 1);
-      } else {
-        divisor = randInt(2, 12);
-        quotient = randInt(20, 99);
-        remainder = randInt(0, divisor - 1);
-      }
-
-      dividend = divisor * quotient + remainder;
-      const divisionData = buildLongDivisionData(dividend, divisor);
-
-      return {
-        topic: 'divide',
-        operator: '÷',
-        a: dividend,
-        b: divisor,
-        answer: String(divisionData.quotient),
-        remainder: divisionData.remainder,
-        answerDigitsReversed: digitsReversed(divisionData.quotient),
-        verticalDigits: Math.max(countDigits(dividend), countDigits(divisor)),
-        carryMap: [],
-        borrowMap: [],
-        meta: { divisionData }
-      };
-    }
-
-    function buildLongDivisionData(dividend, divisor) {
-      const digits = String(dividend).split('').map(Number);
-      let current = 0;
-      let quotientDigits = [];
-      let steps = [];
-
-      for (let i = 0; i < digits.length; i++) {
-        current = current * 10 + digits[i];
-        let q = Math.floor(current / divisor);
-        if (quotientDigits.length > 0 || q > 0) {
-          quotientDigits.push(q);
-        } else if (i === digits.length - 1) {
-          quotientDigits.push(0);
-        }
-
-        const product = (quotientDigits.length > 0) ? q * divisor : 0;
-        const remainder = current - product;
-
-        steps.push({
-          broughtDown: current,
-          quotientDigit: q,
-          product,
-          remainder
-        });
-
-        current = remainder;
-      }
-
-      const quotient = quotientDigits.join('') || '0';
-
-      return {
-        quotient,
-        remainder: current,
-        steps
-      };
-    }
-
-    function generateQuestion(topic, level) {
-      switch (topic) {
-        case 'add': return generateAddition(level);
-        case 'subtract': return generateSubtraction(level);
-        case 'multiply': return generateMultiplication(level);
-        case 'divide': return generateDivision(level);
-        default: return generateAddition(level);
-      }
-    }
-
-    function generateUniqueQuestions(topic, level, count) {
-      const unique = new Set();
-      const results = [];
-      let tries = 0;
-      const maxTries = count * 100;
-
-      while (results.length < count && tries < maxTries) {
-        const q = generateQuestion(topic, level);
-        const key = questionKey(q);
-
-        if (!unique.has(key)) {
-          unique.add(key);
-          results.push(q);
-        }
-        tries++;
-      }
-
-      return results;
-    }
-
-    /******************************************************************
-     * hooks/useTimer
-     ******************************************************************/
-    function useTimer(active) {
-      const [seconds, setSeconds] = useState(0);
-
-      useEffect(() => {
-        if (!active) return;
-        const id = setInterval(() => {
-          setSeconds(s => s + 1);
-        }, 1000);
-        return () => clearInterval(id);
-      }, [active]);
-
-      const reset = () => setSeconds(0);
-
-      return { seconds, reset };
-    }
-
-    /******************************************************************
-     * hooks/useGame
-     ******************************************************************/
-    function useGame() {
-      const savedSettings = storage.get(STORAGE_KEYS.SETTINGS, {
-        topic: 'add',
-        level: 'easy',
-        count: 10
-      });
-
-      const [screen, setScreen] = useState('home');
-      const [settings, setSettings] = useState(savedSettings);
-      const [questions, setQuestions] = useState([]);
-      const [index, setIndex] = useState(0);
-      const [correct, setCorrect] = useState(0);
-      const [wrong, setWrong] = useState(0);
-      const [feedback, setFeedback] = useState(null);
-      const [resultPulse, setResultPulse] = useState(false);
-      const [sessionStarted, setSessionStarted] = useState(false);
-
-      const { seconds, reset } = useTimer(sessionStarted && screen === 'quiz');
-
-      useEffect(() => {
-        storage.set(STORAGE_KEYS.SETTINGS, settings);
-      }, [settings]);
-
-      const currentQuestion = questions[index] || null;
-      const progress = questions.length ? ((index) / questions.length) * 100 : 0;
-
-      function startGame() {
-        const qs = generateUniqueQuestions(settings.topic, settings.level, settings.count);
-        setQuestions(qs);
-        setIndex(0);
-        setCorrect(0);
-        setWrong(0);
-        setFeedback(null);
-        setResultPulse(false);
-        reset();
-        setSessionStarted(true);
-        setScreen('quiz');
-      }
-
-      function submitAnswer(answerObj) {
-        if (!currentQuestion) return;
-
-        let isCorrect = false;
-
-        if (currentQuestion.topic === 'divide') {
-          const quotientCorrect = String(answerObj.quotient || '') === String(currentQuestion.answer);
-          const remainderCorrect = Number(answerObj.remainder || 0) === Number(currentQuestion.remainder || 0);
-          isCorrect = quotientCorrect && remainderCorrect;
-        } else {
-          isCorrect = String(answerObj.value || '') === String(currentQuestion.answer);
-        }
-
-        if (isCorrect) {
-          setCorrect(v => v + 1);
-          setFeedback({ type: 'correct', text: 'Betul! Hebat!' });
-          playTone('correct');
-        } else {
-          setWrong(v => v + 1);
-          setFeedback({
-            type: 'wrong',
-            text: currentQuestion.topic === 'divide'
-              ? `Jawapan betul: ${currentQuestion.answer} baki ${currentQuestion.remainder}`
-              : `Jawapan betul: ${currentQuestion.answer}`
-          });
-          playTone('wrong');
-        }
-
-        setResultPulse(true);
-        setTimeout(() => setResultPulse(false), 350);
-
-        setTimeout(() => {
-          if (index + 1 < questions.length) {
-            setIndex(i => i + 1);
-            setFeedback(null);
-          } else {
-            finishGame(isCorrect ? correct + 1 : correct, isCorrect ? wrong : wrong + 1);
-          }
-        }, 900);
-      }
-
-      function finishGame(finalCorrect, finalWrong) {
-        const total = questions.length || 1;
-        const percent = Math.round((finalCorrect / total) * 100);
-        const record = {
-          topic: settings.topic,
-          level: settings.level,
-          count: settings.count,
-          correct: finalCorrect,
-          wrong: finalWrong,
-          percent,
-          time: seconds,
-          date: new Date().toISOString()
+<body class="bg-gradient-to-tr from-[#e0f2fe] via-[#f0fdf4] to-[#fae8ff] dark:from-[#0f172a] dark:via-[#1e1b4b] dark:to-[#111827] min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300 pb-12">
+
+    <!-- Theme System & Top Utility Bar -->
+    <div class="max-w-6xl mx-auto px-4 pt-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <span class="text-3xl">🧠</span>
+            <span class="text-xl font-bold font-fun tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-500 dark:from-blue-400 dark:to-emerald-400">Bijak Matematik</span>
+        </div>
+        <button id="theme-toggle" class="p-3 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-md hover:shadow-lg transition-all text-xl" onclick="toggleTheme()">
+            ☀️
+        </button>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="max-w-4xl mx-auto px-4 mt-6">
+
+        <!-- Login Section -->
+        <section id="login-section" class="glass-card rounded-3xl p-8 shadow-2xl text-center max-w-md mx-auto my-12 animate-fade-in">
+            <div class="text-6xl mb-4 animate-bounce">✏️</div>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800 dark:text-white">Selamat Datang!</h1>
+            <p class="text-slate-600 dark:text-slate-300 mb-6">Jom asah minda dan jadi pakar matematik bersama Bijak Matematik!</p>
+            
+            <div class="text-left mb-6">
+                <label class="block text-sm font-semibold mb-2 text-slate-700 dark:text-slate-200" for="user-name">Nama Penuh Anda:</label>
+                <input type="text" id="user-name" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 text-slate-900 dark:text-white font-semibold transition" placeholder="Contoh: Muhammad Ali">
+                <p id="login-error" class="text-red-500 text-xs mt-2 hidden">⚠️ Sila masukkan nama penuh anda untuk meneruskan.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="handleRegister()" class="btn-playful bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-500/30">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Daftar Baru
+                </button>
+                <button onclick="handleLogin()" class="btn-playful bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-right-to-bracket mr-1"></i> Log Masuk
+                </button>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="hidden animate-fade-in">
+            <!-- User Stats Card -->
+            <div class="glass-card rounded-3xl p-6 shadow-xl mb-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-500 to-emerald-400 flex items-center justify-center text-3xl shadow-md">
+                        🧑‍🎓
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800 dark:text-white" id="dash-username">Nama Murid</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Status: Murid Pintar Malaysia 🇲🇾</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-4 text-center w-full md:w-auto">
+                    <div class="p-3 bg-white/50 dark:bg-slate-800/50 rounded-2xl">
+                        <span class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Selesai</span>
+                        <span class="text-lg font-bold" id="stat-total">0</span>
+                    </div>
+                    <div class="p-3 bg-white/50 dark:bg-slate-800/50 rounded-2xl">
+                        <span class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Jumlah Skor</span>
+                        <span class="text-lg font-bold" id="stat-score">0</span>
+                    </div>
+                    <div class="p-3 bg-white/50 dark:bg-slate-800/50 rounded-2xl">
+                        <span class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Purata %</span>
+                        <span class="text-lg font-bold" id="stat-average">0%</span>
+                    </div>
+                </div>
+                <div>
+                    <button onclick="handleLogout()" class="px-4 py-2 bg-red-100 hover:bg-red-200 dark:bg-red-950/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 rounded-xl font-bold transition text-sm">
+                        <i class="fa-solid fa-power-off mr-1"></i> Log Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Settings & History Setup -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Configurations -->
+                <div class="lg:col-span-2 glass-card rounded-3xl p-6 shadow-xl">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-blue-600 dark:text-blue-400 font-fun">
+                        <i class="fa-solid fa-sliders"></i> Tetapkan Kuiz Anda
+                    </h3>
+                    
+                    <!-- Year Picker -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold mb-2">Pilih Tahun Pembelajaran:</label>
+                        <select id="config-year" onchange="triggerClickSound()" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <option value="1">Tahun 1 (Asas/Mudah)</option>
+                            <option value="2">Tahun 2</option>
+                            <option value="3">Tahun 3</option>
+                            <option value="4">Tahun 4</option>
+                            <option value="5">Tahun 5</option>
+                            <option value="6">Tahun 6 (Mencabar)</option>
+                        </select>
+                    </div>
+
+                    <!-- Question Count -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-semibold mb-2">Bilangan Soalan:</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <label class="cursor-pointer" onclick="triggerClickSound()">
+                                <input type="radio" name="config-count" value="10" checked class="sr-only peer">
+                                <div class="p-3 text-center rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500 font-bold transition">10 Soalan</div>
+                            </label>
+                            <label class="cursor-pointer" onclick="triggerClickSound()">
+                                <input type="radio" name="config-count" value="20" class="sr-only peer">
+                                <div class="p-3 text-center rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500 font-bold transition">20 Soalan</div>
+                            </label>
+                            <label class="cursor-pointer" onclick="triggerClickSound()">
+                                <input type="radio" name="config-count" value="50" class="sr-only peer">
+                                <div class="p-3 text-center rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500 font-bold transition">50 Soalan</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Topics Checkboxes -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-sm font-semibold">Pilih Topik Matematik:</label>
+                            <label class="inline-flex items-center gap-1 text-xs cursor-pointer text-blue-600 dark:text-blue-400 font-bold">
+                                <input type="checkbox" id="select-all-topics" onchange="toggleSelectAllTopics(this)" class="rounded text-blue-500">
+                                Pilih Semua Topik
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="topics-grid">
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="tambah" checked class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">➕ Tambah</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="tolak" checked class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">➖ Tolak</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="darab" class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">✖️ Darab</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="bahagi" class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">➗ Bahagi</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="pecahan" class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">🍰 Pecahan</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="wang" class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">💵 Wang</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="peratus" class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">📈 Peratus</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="masa" class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">⏰ Masa</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-blue-50 dark:hover:bg-slate-850 transition" onclick="triggerClickSound()">
+                                <input type="checkbox" name="topic" value="penyelesaian" class="rounded text-blue-500 focus:ring-0">
+                                <span class="text-sm font-semibold">🧩 Penyelesaian Masalah</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button onclick="startQuiz()" class="btn-playful w-full py-4 bg-gradient-to-r from-blue-500 to-emerald-500 hover:from-blue-600 hover:to-emerald-600 text-white text-xl font-bold rounded-2xl shadow-xl shadow-blue-500/20 flex items-center justify-center gap-2">
+                        🚀 Mula Kuiz Sekarang!
+                    </button>
+                </div>
+
+                <!-- Performance Chart Widget -->
+                <div class="glass-card rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold mb-3 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-fun">
+                            <i class="fa-solid fa-chart-line"></i> Carta Prestasi
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Grafik pencapaian markah kuiz anda dari semasa ke semasa.</p>
+                        <div class="relative min-h-[180px] w-full">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-center">
+                        <button onclick="toggleHistoryView()" class="text-sm font-bold text-blue-500 hover:underline">
+                            <i class="fa-solid fa-clock-rotate-left mr-1"></i> Lihat Rekod Terperinci
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Section Inside Dashboard -->
+            <div id="history-container" class="mt-8 glass-card rounded-3xl p-6 shadow-xl hidden animate-fade-in">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold font-fun flex items-center gap-2 text-slate-800 dark:text-white">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Rekod Prestasi Lepas
+                    </h3>
+                    <button onclick="clearHistory()" class="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Padam Rekod
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-sm">
+                                <th class="py-2">Tarikh</th>
+                                <th class="py-2">Tahun</th>
+                                <th class="py-2">Topik</th>
+                                <th class="py-2">Skor (Betul/Jumlah)</th>
+                                <th class="py-2">Peratus</th>
+                                <th class="py-2">Masa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="text-sm">
+                            <!-- JS injected rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz-section" class="hidden animate-fade-in">
+            <div class="glass-card rounded-3xl p-6 shadow-xl mb-4">
+                <!-- Status bar -->
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-2 bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-4 py-1.5 rounded-full font-bold text-sm">
+                            <span>Soalan <span id="quiz-current-num">1</span> daripada <span id="quiz-total-num">10</span></span>
+                        </div>
+                        <button onclick="exitQuizMidway()" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 dark:bg-red-950/40 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 font-bold rounded-xl text-xs transition duration-150 flex items-center gap-1 shadow-sm">
+                            <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                        </button>
+                    </div>
+                    <div class="flex gap-4 items-center">
+                        <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
+                            <i class="fa-solid fa-check"></i> Skor: <span id="quiz-score">0</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-bold text-sm">
+                            <i class="fa-solid fa-clock"></i> Masa: <span id="quiz-timer">00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="w-full bg-slate-200 dark:bg-slate-800 h-3 rounded-full overflow-hidden mb-8">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- Active Question Space -->
+                <div id="question-box" class="mb-8">
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-6 md:p-8 rounded-2xl mb-6 text-center shadow-inner relative overflow-hidden">
+                        <div class="absolute top-2 left-2 text-xs bg-slate-200 dark:bg-slate-800 px-2.5 py-1 rounded-full text-slate-500 uppercase tracking-wider font-bold" id="question-topic-badge">TAMBAH</div>
+                        <p class="text-2xl md:text-3xl font-fun font-semibold mt-4 text-slate-800 dark:text-white" id="question-text">Siti mempunyai 15 gula-gula...</p>
+                    </div>
+
+                    <!-- Answers Grid -->
+                    <div id="answer-container" class="space-y-3">
+                        <!-- Dynamically filled by JS: either buttons, true/false, or input field -->
+                    </div>
+                </div>
+
+                <!-- Feedback Display overlay -->
+                <div id="feedback-alert" class="hidden p-4 rounded-2xl mb-4 text-center text-lg font-bold animate-bounce transition-all">
+                    <!-- Text and icon filled dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Result Section -->
+        <section id="result-section" class="hidden text-center max-w-2xl mx-auto animate-fade-in">
+            <div class="glass-card rounded-3xl p-8 shadow-2xl mb-6 relative overflow-hidden">
+                <div id="badge-animation-container" class="absolute inset-0 pointer-events-none z-10"></div>
+                
+                <h2 class="text-4xl font-bold font-fun mb-2 text-slate-800 dark:text-white">🎉 Keputusan Kuiz Anda!</h2>
+                <p class="text-slate-500 dark:text-slate-400 mb-6">Tahniah, anda telah berjaya menamatkan sesi pembelajaran!</p>
+
+                <!-- Badge Awarded Widget -->
+                <div class="my-6 p-4 inline-flex flex-col items-center bg-white/50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md">
+                    <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Lencana Diperoleh</span>
+                    <div id="reward-badge-emoji" class="text-7xl mb-1 drop-shadow-lg">🥈</div>
+                    <span id="reward-badge-name" class="font-fun font-bold text-lg">Lencana Perak</span>
+                    <span id="reward-badge-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Skor hebat, usaha anda dihargai!</span>
+                </div>
+
+                <!-- Statistics Summary -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                    <div class="p-4 bg-white/40 dark:bg-slate-900/40 rounded-2xl border border-slate-200/50 dark:border-slate-800/50">
+                        <span class="block text-xs font-semibold text-slate-400">Markah</span>
+                        <span class="text-xl font-bold" id="res-score">0/10</span>
+                    </div>
+                    <div class="p-4 bg-white/40 dark:bg-slate-900/40 rounded-2xl border border-slate-200/50 dark:border-slate-800/50">
+                        <span class="block text-xs font-semibold text-slate-400">Pencapaian</span>
+                        <span class="text-xl font-bold" id="res-percentage">0%</span>
+                    </div>
+                    <div class="p-4 bg-white/40 dark:bg-slate-900/40 rounded-2xl border border-slate-200/50 dark:border-slate-800/50">
+                        <span class="block text-xs font-semibold text-slate-400">Gred</span>
+                        <span class="text-2xl font-black" id="res-grade">E</span>
+                    </div>
+                    <div class="p-4 bg-white/40 dark:bg-slate-900/40 rounded-2xl border border-slate-200/50 dark:border-slate-800/50">
+                        <span class="block text-xs font-semibold text-slate-400">Masa Diambil</span>
+                        <span class="text-xl font-bold" id="res-time">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Detailed Info -->
+                <div class="text-left bg-slate-50 dark:bg-slate-950/40 rounded-2xl p-4 text-sm space-y-2 mb-8 border border-slate-200 dark:border-slate-800">
+                    <div>👤 <span class="font-bold text-slate-500">Pemain:</span> <span id="res-username" class="font-bold">--</span></div>
+                    <div>📅 <span class="font-bold text-slate-500">Tarikh Kuiz:</span> <span id="res-date">--</span></div>
+                    <div>🎓 <span class="font-bold text-slate-500">Tahap Akademik:</span> Tahun <span id="res-year">1</span></div>
+                    <div>🎯 <span class="font-bold text-slate-500">Topik Terlibat:</span> <span id="res-topics">--</span></div>
+                </div>
+
+                <!-- Actions Button Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="restartQuizWithSameSettings()" class="btn-playful py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/20">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Cuba Lagi
+                    </button>
+                    <button onclick="goToDashboard()" class="btn-playful py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid fa-house mr-1"></i> Dashboard
+                    </button>
+                    <button onclick="resetToNewQuiz()" class="btn-playful py-3 bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/20">
+                        <i class="fa-solid fa-plus-circle mr-1"></i> Set Kuiz Baru
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- JavaScript Execution Logic -->
+    <script>
+        /* ==================================================
+           LOCAL STORAGE & STATE MANAGEMENT
+           ================================================== */
+        let state = {
+            currentUser: null,
+            users: JSON.parse(localStorage.getItem('bijak_mat_users')) || [],
+            history: JSON.parse(localStorage.getItem('bijak_mat_history')) || [],
+            quizSession: null
         };
 
-        const history = storage.get(STORAGE_KEYS.HISTORY, []);
-        storage.set(STORAGE_KEYS.HISTORY, [record, ...history].slice(0, 20));
+        let currentQuestionIndex = 0;
+        let quizScore = 0;
+        let elapsedSeconds = 0;
+        let timerInterval = null;
+        let currentQuestionsList = [];
+        let performanceChartInstance = null;
 
-        const best = storage.get(STORAGE_KEYS.BEST, {});
-        const bestKey = `${settings.topic}_${settings.level}_${settings.count}`;
-        const old = best[bestKey];
+        // Senarai pembolehubah rawak untuk keunikan Penyelesaian Masalah secara infiniti
+        const kidNames = ["Ali", "Siti", "Abu", "Raju", "Mei Ling", "Zamil", "Aminah", "Sarah", "Chong", "Suresh", "Kumar", "Fatimah"];
+        const funItems = ["guli", "pemadam", "pensel", "buku", "gula-gula", "biskut", "buah epal", "setem", "balon", "pelekat", "gasing"];
+        const funPlaces = ["kedai runcit", "kebun bapa", "bilik kelas", "perpustakaan sekolah", "kedai buku", "kantin sekolah"];
 
-        if (!old || percent > old.percent || (percent === old.percent && seconds < old.time)) {
-          best[bestKey] = { percent, time: seconds };
-          storage.set(STORAGE_KEYS.BEST, best);
+        window.onload = function() {
+            const savedTheme = localStorage.getItem('bijak_mat_theme') || 'light';
+            document.documentElement.className = savedTheme;
+            updateThemeButtonText(savedTheme);
+
+            const savedUser = localStorage.getItem('bijak_mat_active_user');
+            if (savedUser) {
+                state.currentUser = savedUser;
+                showDashboard();
+            } else {
+                showSection('login-section');
+            }
+        };
+
+        function showSection(sectionId) {
+            ['login-section', 'dashboard-section', 'quiz-section', 'result-section'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
         }
 
-        setScreen('result');
-        setSessionStarted(false);
-      }
+        /* ==================================================
+           SISTEM BUNYI DINAMIK (WEB AUDIO API)
+           ================================================== */
+        let audioCtx = null;
+        
+        function initAudio() {
+            if (!audioCtx) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.warn("Web Audio API tidak disokong pada pelayar ini.");
+                }
+            }
+        }
 
-      function goHome() {
-        setScreen('home');
-        setSessionStarted(false);
-      }
+        function playSound(type) {
+            initAudio();
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
 
-      return {
-        screen,
-        setScreen,
-        settings,
-        setSettings,
-        questions,
-        currentQuestion,
-        index,
-        correct,
-        wrong,
-        feedback,
-        progress,
-        seconds,
-        startGame,
-        submitAnswer,
-        goHome,
-        resultPulse
-      };
-    }
+            const now = audioCtx.currentTime;
 
-    /******************************************************************
-     * components/UI
-     ******************************************************************/
-    function Card({ children, className = '' }) {
-      return (
-        <div className={`bg-white/90 backdrop-blur rounded-3xl shadow-lg border border-white/70 ${className}`}>
-          {children}
-        </div>
-      );
-    }
+            if (type === 'click') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.frequency.setValueAtTime(450, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.06);
+                
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.linearRampToValueAtTime(0.001, now + 0.06);
+                
+                osc.start(now);
+                osc.stop(now + 0.06);
+            } 
+            else if (type === 'correct') {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, index) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                    
+                    gain.gain.setValueAtTime(0.06, now + index * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 0.15);
+                    
+                    osc.start(now + index * 0.08);
+                    osc.stop(now + index * 0.08 + 0.15);
+                });
+            } 
+            else if (type === 'wrong') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.28);
+                
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.linearRampToValueAtTime(0.001, now + 0.28);
+                
+                osc.start(now);
+                osc.stop(now + 0.28);
+            } 
+            else if (type === 'fanfare') {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                notes.forEach((freq, index) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.frequency.setValueAtTime(freq, now + index * 0.12);
+                    
+                    gain.gain.setValueAtTime(0.08, now + index * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.12 + 0.35);
+                    
+                    osc.start(now + index * 0.12);
+                    osc.stop(now + index * 0.12 + 0.35);
+                });
+            }
+        }
 
-    function PillButton({ active, onClick, children, color = 'purple' }) {
-      const activeStyles = {
-        purple: 'bg-brand-purple text-white shadow-lg',
-        pink: 'bg-brand-pink text-white shadow-lg',
-        blue: 'bg-brand-blue text-white shadow-lg',
-        mint: 'bg-brand-mint text-white shadow-lg',
-        yellow: 'bg-brand-yellow text-brand-ink shadow-lg'
-      };
+        function triggerClickSound() {
+            playSound('click');
+        }
 
-      return (
-        <button
-          onClick={onClick}
-          className={[
-            'px-4 py-3 rounded-2xl text-base md:text-lg font-extrabold transition-all duration-200',
-            active ? activeStyles[color] : 'bg-white text-brand-ink border border-slate-200 hover:bg-slate-50'
-          ].join(' ')}
-        >
-          {children}
-        </button>
-      );
-    }
+        /* ==================================================
+           THEME SYSTEM
+           ================================================== */
+        function toggleTheme() {
+            playSound('click');
+            const isDark = document.documentElement.classList.contains('dark');
+            const newTheme = isDark ? 'light' : 'dark';
+            document.documentElement.className = newTheme;
+            localStorage.setItem('bijak_mat_theme', newTheme);
+            updateThemeButtonText(newTheme);
+            if (performanceChartInstance) {
+                renderPerformanceChart();
+            }
+        }
 
-    function ProgressBar({ value }) {
-      return (
-        <div className="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-brand-mint via-brand-blue to-brand-purple transition-all duration-300"
-            style={{ width: `${Math.max(4, value)}%` }}
-          />
-        </div>
-      );
-    }
+        function updateThemeButtonText(theme) {
+            const toggleBtn = document.getElementById('theme-toggle');
+            toggleBtn.innerText = theme === 'dark' ? '🌙' : '☀️';
+        }
 
-    /******************************************************************
-     * components/NumberPad
-     ******************************************************************/
-    function NumberPad({ onDigit, onDelete, onSubmit, disabled }) {
-      const keys = ['1','2','3','4','5','6','7','8','9','0'];
+        /* ==================================================
+           LOGIN / SIGN UP SYSTEM
+           ================================================== */
+        function handleRegister() {
+            playSound('click');
+            const nameInput = document.getElementById('user-name').value.trim();
+            const errorElement = document.getElementById('login-error');
 
-      return (
-        <div className="grid grid-cols-3 gap-3 md:gap-4 mt-6">
-          {keys.slice(0, 9).map(key => (
-            <button
-              key={key}
-              disabled={disabled}
-              onClick={() => onDigit(key)}
-              className="h-16 md:h-20 rounded-2xl bg-gradient-to-br from-white to-sky-50 border border-sky-100 shadow-md text-2xl md:text-3xl font-black text-brand-ink active:scale-95 transition"
-            >
-              {key}
-            </button>
-          ))}
+            if (!nameInput) {
+                errorElement.innerText = "⚠️ Sila masukkan nama penuh anda untuk mendaftar.";
+                errorElement.classList.remove('hidden');
+                return;
+            }
 
-          <button
-            disabled={disabled}
-            onClick={onDelete}
-            className="h-16 md:h-20 rounded-2xl bg-gradient-to-br from-orange-100 to-amber-100 border border-orange-200 shadow-md text-lg md:text-2xl font-black text-orange-700 active:scale-95 transition"
-          >
-            Padam
-          </button>
+            const existingUser = state.users.find(u => u.name.toLowerCase() === nameInput.toLowerCase());
+            if (existingUser) {
+                errorElement.innerText = "⚠️ Nama ini telah didaftarkan. Sila gunakan nama lain atau klik Log Masuk.";
+                errorElement.classList.remove('hidden');
+                return;
+            }
 
-          <button
-            disabled={disabled}
-            onClick={() => onDigit('0')}
-            className="h-16 md:h-20 rounded-2xl bg-gradient-to-br from-white to-sky-50 border border-sky-100 shadow-md text-2xl md:text-3xl font-black text-brand-ink active:scale-95 transition"
-          >
-            0
-          </button>
+            const newUser = { name: nameInput, registeredAt: new Date().toISOString() };
+            state.users.push(newUser);
+            localStorage.setItem('bijak_mat_users', JSON.stringify(state.users));
 
-          <button
-            disabled={disabled}
-            onClick={onSubmit}
-            className="h-16 md:h-20 rounded-2xl bg-gradient-to-br from-emerald-400 to-green-500 border border-emerald-500 shadow-md text-lg md:text-2xl font-black text-white active:scale-95 transition"
-          >
-            Hantar
-          </button>
-        </div>
-      );
-    }
+            loginUser(nameInput);
+        }
 
-    /******************************************************************
-     * components/AnswerBoxes
-     ******************************************************************/
-    function AnswerBoxes({ answerLength, inputDigits }) {
-      const boxes = Array.from({ length: answerLength }, (_, i) => {
-        const value = inputDigits[i] || '';
-        return value;
-      });
+        function handleLogin() {
+            playSound('click');
+            const nameInput = document.getElementById('user-name').value.trim();
+            const errorElement = document.getElementById('login-error');
 
-      return (
-        <div className="flex justify-end gap-2 mt-3">
-          {boxes.map((digit, idx) => (
-            <div
-              key={idx}
-              className="digit-box rounded-2xl bg-yellow-50 border-2 border-dashed border-yellow-300 flex items-center justify-center text-2xl md:text-3xl font-black text-brand-ink shadow-sm"
-            >
-              {digit}
-            </div>
-          ))}
-        </div>
-      );
-    }
+            if (!nameInput) {
+                errorElement.innerText = "⚠️ Sila masukkan nama anda untuk Log Masuk.";
+                errorElement.classList.remove('hidden');
+                return;
+            }
 
-    /******************************************************************
-     * components/VerticalMathQuestion
-     ******************************************************************/
-    function VerticalMathQuestion({ question, inputDigits }) {
-      const { topic, a, b, operator, carryMap, borrowMap } = question;
-      const maxLen = Math.max(String(a).length, String(b).length, String(question.answer).length);
-      const aStr = String(a).padStart(maxLen, ' ');
-      const bStr = String(b).padStart(maxLen, ' ');
+            const existingUser = state.users.find(u => u.name.toLowerCase() === nameInput.toLowerCase());
+            if (!existingUser) {
+                errorElement.innerText = "⚠️ Pengguna tidak dijumpai. Sila Daftar Baru terlebih dahulu.";
+                errorElement.classList.remove('hidden');
+                return;
+            }
 
-      return (
-        <div className="flex justify-center">
-          <div className="question-mono">
-            {(topic === 'add' || topic === 'subtract') && (
-              <div className="inline-block">
-                <div className="flex justify-end carry-small text-brand-pink font-black">
-                  {Array.from({ length: maxLen + 1 }, (_, i) => (
-                    <div key={i} className="w-8 md:w-10 text-center">
-                      {carryMap?.[maxLen - i] || borrowMap?.[i - 1] || ''}
-                    </div>
-                  ))}
-                </div>
+            loginUser(existingUser.name);
+        }
 
-                {topic === 'subtract' && borrowMap?.some(Boolean) && (
-                  <div className="text-center text-sm md:text-base text-blue-600 font-bold mb-2 animate-pulse">
-                    Pinjam nombor di atas untuk tolak dengan betul
-                  </div>
-                )}
+        function loginUser(userName) {
+            state.currentUser = userName;
+            localStorage.setItem('bijak_mat_active_user', userName);
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('user-name').value = '';
+            showDashboard();
+        }
 
-                <div className="flex justify-end text-4xl md:text-5xl font-black tracking-wide">
-                  {aStr.split('').map((ch, i) => (
-                    <div key={i} className="w-8 md:w-10 text-center">
-                      {ch === ' ' ? '' : ch}
-                    </div>
-                  ))}
-                </div>
+        function handleLogout() {
+            playSound('click');
+            localStorage.removeItem('bijak_mat_active_user');
+            state.currentUser = null;
+            showSection('login-section');
+        }
 
-                <div className="flex justify-end text-4xl md:text-5xl font-black tracking-wide">
-                  <div className="w-8 md:w-10 text-center">{operator}</div>
-                  {bStr.split('').map((ch, i) => (
-                    <div key={i} className="w-8 md:w-10 text-center">
-                      {ch === ' ' ? '' : ch}
-                    </div>
-                  ))}
-                </div>
+        /* ==================================================
+           DASHBOARD UTAMA & STATISTIK
+           ================================================== */
+        function showDashboard() {
+            document.getElementById('dash-username').innerText = state.currentUser;
+            calculateDashboardStats();
+            renderPerformanceChart();
+            showSection('dashboard-section');
+        }
 
-                <div className="border-b-4 border-brand-ink mt-2 mb-2"></div>
+        function calculateDashboardStats() {
+            const userHistory = state.history.filter(h => h.name.toLowerCase() === state.currentUser.toLowerCase());
+            const totalQuizzes = userHistory.length;
+            
+            let totalCorrect = 0;
+            let totalQs = 0;
 
-                <AnswerBoxes answerLength={String(question.answer).length} inputDigits={inputDigits} />
-                <div className="text-right mt-2 text-sm md:text-base text-slate-500 font-bold">
-                  Isi jawapan dari kanan ke kiri
-                </div>
-              </div>
-            )}
+            userHistory.forEach(h => {
+                totalCorrect += h.correct;
+                totalQs += h.totalQs;
+            });
 
-            {topic === 'multiply' && (
-              <div className="inline-block">
-                <div className="flex justify-end text-4xl md:text-5xl font-black tracking-wide">
-                  {String(a).padStart(maxLen, ' ').split('').map((ch, i) => (
-                    <div key={i} className="w-8 md:w-10 text-center">
-                      {ch === ' ' ? '' : ch}
-                    </div>
-                  ))}
-                </div>
+            const averagePercentage = totalQs > 0 ? Math.round((totalCorrect / totalQs) * 100) : 0;
 
-                <div className="flex justify-end text-4xl md:text-5xl font-black tracking-wide">
-                  <div className="w-8 md:w-10 text-center">{operator}</div>
-                  {String(b).padStart(maxLen, ' ').split('').map((ch, i) => (
-                    <div key={i} className="w-8 md:w-10 text-center">
-                      {ch === ' ' ? '' : ch}
-                    </div>
-                  ))}
-                </div>
+            document.getElementById('stat-total').innerText = totalQuizzes;
+            document.getElementById('stat-score').innerText = totalCorrect;
+            document.getElementById('stat-average').innerText = averagePercentage + '%';
+        }
 
-                <div className="border-b-4 border-brand-ink mt-2 mb-2"></div>
+        function toggleSelectAllTopics(masterCheckbox) {
+            playSound('click');
+            const checkboxes = document.querySelectorAll('input[name="topic"]');
+            checkboxes.forEach(cb => {
+                cb.checked = masterCheckbox.checked;
+            });
+        }
 
-                <AnswerBoxes answerLength={String(question.answer).length} inputDigits={inputDigits} />
+        function toggleHistoryView() {
+            playSound('click');
+            const container = document.getElementById('history-container');
+            container.classList.toggle('hidden');
+            if (!container.classList.contains('hidden')) {
+                renderHistoryTable();
+            }
+        }
 
-                {question.meta?.steps?.length > 1 && (
-                  <div className="mt-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
-                    <div className="text-sm md:text-base font-extrabold text-emerald-700 mb-2">
-                      Langkah bentuk lazim
-                    </div>
-                    <div className="space-y-1 text-right text-lg md:text-xl font-black text-emerald-800">
-                      {question.meta.steps.map((step, idx) => (
-                        <div key={idx}>
-                          {String(step.partial) + '0'.repeat(idx)}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+        function renderHistoryTable() {
+            const userHistory = state.history.filter(h => h.name.toLowerCase() === state.currentUser.toLowerCase()).reverse();
+            const tableBody = document.getElementById('history-table-body');
+            tableBody.innerHTML = '';
 
-                <div className="text-right mt-2 text-sm md:text-base text-slate-500 font-bold">
-                  Isi jawapan dari kanan ke kiri
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      );
-    }
+            if (userHistory.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Tiada rekod kuiz lagi. Jom bermain kuiz pertama anda!</td></tr>`;
+                return;
+            }
 
-    /******************************************************************
-     * components/DivisionQuestion
-     ******************************************************************/
-    function DivisionQuestion({ question, quotientDigits, remainderDigits }) {
-      const dividend = String(question.a);
-      const divisor = String(question.b);
-      const qLen = String(question.answer).length;
+            userHistory.forEach(record => {
+                const dateObj = new Date(record.date);
+                const formattedDate = dateObj.toLocaleDateString('ms-MY', { day: '2-digit', month: 'short', year: 'numeric' });
+                
+                tableBody.innerHTML += `
+                    <tr class="border-b border-slate-200/50 dark:border-slate-800/50 hover:bg-slate-50/20">
+                        <td class="py-2.5">${formattedDate}</td>
+                        <td class="py-2.5">Tahun ${record.year}</td>
+                        <td class="py-2.5 max-w-[150px] truncate" title="${record.topics.join(', ')}">${record.topics.join(', ')}</td>
+                        <td class="py-2.5 font-bold">${record.correct}/${record.totalQs}</td>
+                        <td class="py-2.5 font-semibold text-emerald-500">${record.percentage}%</td>
+                        <td class="py-2.5 text-slate-500">${record.elapsed}</td>
+                    </tr>
+                `;
+            });
+        }
 
-      return (
-        <div className="flex flex-col items-center">
-          <div className="text-center text-sm md:text-base text-slate-500 font-bold mb-3">
-            Isi hasil bahagi dahulu, kemudian baki jika ada
-          </div>
+        function clearHistory() {
+            playSound('click');
+            if (confirm("Adakah anda pasti mahu pemadam sejarah prestasi anda?")) {
+                state.history = state.history.filter(h => h.name.toLowerCase() !== state.currentUser.toLowerCase());
+                localStorage.setItem('bijak_mat_history', JSON.stringify(state.history));
+                calculateDashboardStats();
+                renderPerformanceChart();
+                renderHistoryTable();
+            }
+        }
 
-          <div className="flex items-start question-mono">
-            <div className="pt-14 md:pt-16 pr-2 text-3xl md:text-4xl font-black">
-              {divisor}
-            </div>
+        /* ==================================================
+           CARTA PRESTASI (CHART.JS)
+           ================================================== */
+        function renderPerformanceChart() {
+            const userHistory = state.history.filter(h => h.name.toLowerCase() === state.currentUser.toLowerCase());
+            const scores = userHistory.map(h => h.percentage);
+            const labels = userHistory.map((h, index) => `Kuiz ${index + 1}`);
 
-            <div className="relative">
-              <div className="flex justify-start ml-4 mb-1">
-                {Array.from({ length: qLen }, (_, idx) => (
-                  <div
-                    key={idx}
-                    className="digit-box rounded-2xl bg-purple-50 border-2 border-dashed border-purple-300 flex items-center justify-center text-2xl md:text-3xl font-black text-brand-ink mx-1"
-                  >
-                    {quotientDigits[idx] || ''}
-                  </div>
-                ))}
-              </div>
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
 
-              <div className="flex items-stretch">
-                <div className="border-l-4 border-t-4 border-brand-ink rounded-tl-xl min-h-[100px] pl-4 pr-2 pt-3">
-                  <div className="flex text-4xl md:text-5xl font-black">
-                    {dividend.split('').map((d, i) => (
-                      <div key={i} className="w-8 md:w-10 text-center">{d}</div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            if (performanceChartInstance) {
+                performanceChartInstance.destroy();
+            }
 
-          <div className="mt-5 w-full max-w-md">
-            <div className="text-center text-base md:text-lg font-black text-brand-purple mb-2">
-              Baki
-            </div>
-            <div className="flex justify-center gap-2">
-              <div className="digit-box rounded-2xl bg-pink-50 border-2 border-dashed border-pink-300 flex items-center justify-center text-2xl md:text-3xl font-black text-brand-ink">
-                {remainderDigits[0] || ''}
-              </div>
-              <div className="digit-box rounded-2xl bg-pink-50 border-2 border-dashed border-pink-300 flex items-center justify-center text-2xl md:text-3xl font-black text-brand-ink">
-                {remainderDigits[1] || ''}
-              </div>
-            </div>
-          </div>
+            performanceChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.length > 0 ? labels : ['Mula'],
+                    datasets: [{
+                        label: 'Skor (%)',
+                        data: scores.length > 0 ? scores : [0],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#ffffff',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            grid: { color: gridColor },
+                            ticks: { color: textColor, font: { family: 'Nunito' } }
+                        },
+                        x: {
+                            grid: { color: gridColor },
+                            ticks: { color: textColor, font: { family: 'Nunito' } }
+                        }
+                    }
+                }
+            });
+        }
 
-          <div className="mt-5 w-full max-w-xl p-4 rounded-2xl bg-sky-50 border border-sky-100">
-            <div className="text-sm md:text-base font-extrabold text-sky-700 mb-2">
-              Langkah long division
-            </div>
-            <div className="space-y-2 text-sm md:text-base text-sky-900 font-bold">
-              {question.meta.divisionData.steps.map((step, idx) => (
-                <div key={idx} className="bg-white rounded-xl p-3 border border-sky-100">
-                  Langkah {idx + 1}: {step.broughtDown} ÷ {question.b} = {step.quotientDigit}, tolak {step.product}, baki {step.remainder}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    }
+        /* ==================================================
+           PENJANAAN SOALAN DINAMIK & CURRICULUM MATH
+           ================================================== */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
 
-    /******************************************************************
-     * screens/HomeScreen
-     ******************************************************************/
-    function HomeScreen({ settings, setSettings, startGame }) {
-      const best = storage.get(STORAGE_KEYS.BEST, {});
-      const history = storage.get(STORAGE_KEYS.HISTORY, []).slice(0, 5);
-      const bestKey = `${settings.topic}_${settings.level}_${settings.count}`;
-      const bestRecord = best[bestKey];
+        // Pembina ayat penyelesaian masalah secara rawak untuk keunikan infiniti
+        function generateProblemSolvingText(year, type) {
+            const name1 = kidNames[randInt(0, kidNames.length - 1)];
+            const name2 = kidNames[(kidNames.indexOf(name1) + 1) % kidNames.length];
+            const item = funItems[randInt(0, funItems.length - 1)];
+            const place = funPlaces[randInt(0, funPlaces.length - 1)];
 
-      return (
-        <div className="min-h-screen p-4 md:p-6 math-grid-bg">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-6 md:mb-8">
-              <div className="inline-flex items-center gap-3 px-5 py-3 rounded-full bg-white shadow-md border border-yellow-100 animate-floaty">
-                <span className="text-2xl">🧠</span>
-                <span className="title-font text-2xl md:text-3xl font-extrabold text-brand-purple">
-                  CERDIK MATEMATIK
-                </span>
-                <span className="text-2xl">✨</span>
-              </div>
+            if (type === 'tambah') {
+                let a = randInt(5, 50);
+                let b = randInt(5, 40);
+                return {
+                    text: `${name1} membeli ${a} biji ${item} di ${place}. Kemudian, dia membeli lagi ${b} biji ${item}. Berapakah jumlah ${item} ${name1} sekarang?`,
+                    answer: `${a + b}`,
+                    rawAns: a + b,
+                    explanation: `Kita selesaikan dengan operasi tambah: ${a} + ${b} = ${a + b}.`
+                };
+            } else if (type === 'tolak') {
+                let a = randInt(30, 99);
+                let b = randInt(5, a - 5);
+                return {
+                    text: `${name1} mempunyai ${a} biji ${item} di dalam kotak. Dia memberikan ${b} biji ${item} kepada ${name2}. Berapakah baki ${item} ${name1}?`,
+                    answer: `${a - b}`,
+                    rawAns: a - b,
+                    explanation: `Kita selesaikan dengan menolak barang yang diberikan: ${a} - ${b} = ${a - b}.`
+                };
+            } else if (type === 'darab') {
+                let a = randInt(2, 9);
+                let b = randInt(2, 10);
+                return {
+                    text: `Di ${place}, terdapat ${a} buah bekas. Setiap bekas mempunyai ${b} biji ${item}. Berapakah jumlah ${item} semuanya?`,
+                    answer: `${a * b}`,
+                    rawAns: a * b,
+                    explanation: `Setiap bekas mengandungi bilangan yang sama, selesaikan secara pendaraban: ${a} × ${b} = ${a * b}.`
+                };
+            } else if (type === 'bahagi') {
+                let b = randInt(2, 6);
+                let ans = randInt(2, 10);
+                let total = b * ans;
+                return {
+                    text: `${name1} ingin membahagikan ${total} biji ${item} sama rata kepada ${b} orang rakannya termasuk ${name2}. Berapakah biji ${item} yang akan diterima oleh setiap orang?`,
+                    answer: `${ans}`,
+                    rawAns: ans,
+                    explanation: `Jumlah guli dibahagikan sama rata: ${total} ÷ ${b} = ${ans}.`
+                };
+            }
+            return { text: `Siti ada 5 guli. Berapa jumlahnya?`, answer: "5", rawAns: 5, explanation: "Tiada" };
+        }
 
-              <p className="mt-4 text-base md:text-xl font-bold text-slate-600 max-w-2xl mx-auto">
-                Belajar matematik sekolah rendah dengan cara yang seronok, jelas dan mesra kanak-kanak.
-              </p>
-            </div>
+        function getBaseQuestion(year, topic) {
+            let text = "";
+            let answer = "";
+            let explanation = "";
+            let rawAns = 0;
+            let unit = "";
+            let unitPosition = "suffix"; 
+            let options = null;
 
-            <div className="grid lg:grid-cols-3 gap-5">
-              <Card className="p-5 md:p-6 lg:col-span-2">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-yellow flex items-center justify-center text-2xl shadow">
-                    📚
-                  </div>
-                  <div>
-                    <h2 className="title-font text-2xl md:text-3xl font-extrabold text-brand-ink">
-                      Pilih Latihan
-                    </h2>
-                    <p className="text-slate-500 font-bold">
-                      Terus masuk tanpa login
-                    </p>
-                  </div>
-                </div>
+            // Memastikan kepelbagaian mutlak mengikut Tahap Akademik
+            if (year === 1) {
+                if (topic === 'tambah') {
+                    let a = randInt(1, 15);
+                    let b = randInt(1, 20 - a);
+                    rawAns = a + b;
+                    text = `${a} + ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Kira dari ${a} dan tambahkan ${b} menjadikannya ${rawAns}.`;
+                } else if (topic === 'tolak') {
+                    let a = randInt(5, 20);
+                    let b = randInt(1, a);
+                    rawAns = a - b;
+                    text = `${a} - ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Keluarkan ${b} daripada kumpulan ${a} meninggalkan baki ${rawAns}.`;
+                } else if (topic === 'wang') {
+                    if (Math.random() > 0.5) {
+                        let a = randInt(1, 10);
+                        let b = randInt(1, 10);
+                        rawAns = a + b;
+                        text = `RM${a} + RM${b}`;
+                        answer = `RM${rawAns}`;
+                        explanation = `RM${a} ditambah RM${b} ialah RM${rawAns}.`;
+                        unit = "RM";
+                        unitPosition = "prefix";
+                    } else {
+                        let values = [10, 20, 30, 40, 50];
+                        let a = values[randInt(0, 4)];
+                        let b = values[randInt(0, 4)];
+                        rawAns = a + b;
+                        text = `${a} sen + ${b} sen`;
+                        answer = `${rawAns} sen`;
+                        explanation = `${a} sen tambah ${b} sen bersamaan ${rawAns} sen.`;
+                        unit = " sen";
+                        unitPosition = "suffix";
+                    }
+                } else if (topic === 'masa') {
+                    let jam = randInt(1, 12);
+                    text = `Apabila jarum pendek menunjuk ke angka ${jam} dan jarum panjang menunjuk tepat ke angka 12, waktu itu ditulis...`;
+                    answer = `Pukul ${jam}`;
+                    rawAns = jam;
+                    explanation = `Jarum pendek menandakan waktu jam. Kerana jarum panjang berada di 12, ia adalah waktu tepat iaitu Pukul ${jam}.`;
+                    unit = "Pukul ";
+                    unitPosition = "prefix";
+                } else {
+                    // Semua topik lain (Darab, Bahagi, Pecahan, Peratus, Penyelesaian Masalah) dipadankan dengan aras Tahun 1
+                    let pb = generateProblemSolvingText(1, 'tambah');
+                    text = pb.text;
+                    answer = pb.answer;
+                    rawAns = pb.rawAns;
+                    explanation = pb.explanation;
+                }
+            } else if (year === 2) {
+                if (topic === 'tambah') {
+                    let a = randInt(10, 60);
+                    let b = randInt(10, 39);
+                    rawAns = a + b;
+                    text = `${a} + ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Jumlah nilai bagi ${a} ditambah ${b} ialah ${rawAns}.`;
+                } else if (topic === 'tolak') {
+                    let a = randInt(40, 100);
+                    let b = randInt(5, a - 5);
+                    rawAns = a - b;
+                    text = `${a} - ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Baki pengeluaran ${b} daripada ${a} ialah ${rawAns}.`;
+                } else if (topic === 'darab') {
+                    let sifir = [2, 5, 10][randInt(0, 2)];
+                    let a = randInt(1, 10);
+                    rawAns = a * sifir;
+                    text = `${a} × ${sifir}`;
+                    answer = `${rawAns}`;
+                    explanation = `${a} kumpulan sifir ${sifir} memberikan ${rawAns}.`;
+                } else if (topic === 'bahagi') {
+                    let sifir = [2, 5, 10][randInt(0, 2)];
+                    let a = randInt(1, 10);
+                    let prod = a * sifir;
+                    rawAns = a;
+                    text = `${prod} ÷ ${sifir}`;
+                    answer = `${rawAns}`;
+                    explanation = `Jika ${prod} dibahagikan kepada kumpulan ${sifir}-sifir, jawapannya ialah ${rawAns}.`;
+                } else if (topic === 'masa') {
+                    let jam = randInt(1, 11);
+                    text = `Jarum pendek berada di antara angka ${jam} dan ${jam+1}. Jarum panjang menunjukkan angka 6. Waktu tersebut ialah...`;
+                    answer = `Pukul ${jam} setengah`;
+                    options = [`Pukul ${jam} setengah`, `Pukul ${jam} tepat`, `Pukul ${jam+1} tepat`, `Pukul ${jam+1} setengah`];
+                    explanation = `Jarum panjang di angka 6 bermakna setengah jam (30 minit). Jadi ia adalah Pukul ${jam} setengah.`;
+                } else if (topic === 'pecahan') {
+                    let opts = [
+                        { q: "Nyatakan pecahan satu per dua dalam bentuk nombor.", a: "1/2", o: ["1/2", "1/4", "3/4", "2/3"] },
+                        { q: "Apakah bentuk nombor bagi pecahan satu per empat?", a: "1/4", o: ["1/4", "1/2", "3/4", "1/3"] },
+                        { q: "Tiga perdua ditulis dalam bentuk pecahan ialah...", a: "3/2", o: ["3/2", "2/3", "3/4", "1/2"] }
+                    ];
+                    let chosen = opts[randInt(0, opts.length - 1)];
+                    text = chosen.q;
+                    answer = chosen.a;
+                    options = chosen.o;
+                    explanation = `Pecahan ditulis dengan meletakkan pengangka di atas dan penyebut di bawah.`;
+                } else if (topic === 'wang') {
+                    let a = randInt(10, 90);
+                    let b = randInt(5, a - 2);
+                    rawAns = a - b;
+                    text = `Siti mempunyai RM${a} dan berbelanja sebanyak RM${b}. Kira baki wang Siti.`;
+                    answer = `RM${rawAns}`;
+                    explanation = `RM${a} - RM${b} = RM${rawAns}.`;
+                    unit = "RM";
+                    unitPosition = "prefix";
+                } else {
+                    let pb = generateProblemSolvingText(2, 'tolak');
+                    text = pb.text;
+                    answer = pb.answer;
+                    rawAns = pb.rawAns;
+                    explanation = pb.explanation;
+                }
+            } else if (year === 3) {
+                if (topic === 'tambah') {
+                    let a = randInt(100, 500);
+                    let b = randInt(100, 499);
+                    rawAns = a + b;
+                    text = `${a} + ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Pengiraan ${a} tambah ${b} bersamaan dengan ${rawAns}.`;
+                } else if (topic === 'tolak') {
+                    let a = randInt(500, 999);
+                    let b = randInt(100, a - 50);
+                    rawAns = a - b;
+                    text = `${a} - ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Beza nilai ${a} dikurangkan sebanyak ${b} ialah ${rawAns}.`;
+                } else if (topic === 'darab') {
+                    let a = randInt(12, 99);
+                    let b = randInt(3, 9);
+                    rawAns = a * b;
+                    text = `${a} × ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Hasil pendaraban bernilai ${rawAns}.`;
+                } else if (topic === 'bahagi') {
+                    let b = randInt(3, 9);
+                    let ans = randInt(11, 99);
+                    let prod = ans * b;
+                    rawAns = ans;
+                    text = `${prod} ÷ ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Hasil bahagi ${prod} dibahagi ${b} ialah ${rawAns}.`;
+                } else if (topic === 'pecahan') {
+                    let b = [3, 4, 5, 6, 8, 10][randInt(0, 5)];
+                    let a = randInt(1, b - 1);
+                    text = `Nyatakan pecahan bagi ${a} bahagian daripada ${b} bahagian sama rata.`;
+                    answer = `${a}/${b}`;
+                    explanation = `Bahagian terpilih ditulis di atas (pengangka) manakala jumlah bahagian di bawah (penyebut): ${a}/${b}.`;
+                    options = [`${a}/${b}`, `${b - a}/${b}`, `1/${b}`, `${a}/${b + 1}`];
+                } else if (topic === 'wang') {
+                    let a = randInt(50, 150);
+                    let b = randInt(10, 49);
+                    rawAns = a + b;
+                    text = `RM${a}.60 + RM${b}.30`;
+                    answer = `RM${rawAns}.90`;
+                    explanation = `Selesaikan penambahan mengikut nilai tempat sen dan Ringgit: RM${rawAns}.90.`;
+                    options = [`RM${rawAns}.90`, `RM${rawAns + 1}.90`, `RM${rawAns - 1}.60`, `RM${rawAns}.30`];
+                } else if (topic === 'masa') {
+                    let j = randInt(1, 12);
+                    let m = [15, 30, 45][randInt(0, 2)];
+                    let mText = { 15: "suku", 30: "setengah", 45: "tiga suku" };
+                    text = `Bagaimanakah kita menyebut waktu digital "Pukul ${j}:${m}" dalam perkataan?`;
+                    answer = `Pukul ${j} ${mText[m]}`;
+                    options = [`Pukul ${j} ${mText[m]}`, `Pukul ${j} tepat`, `Pukul ${j+1} tepat`, `Pukul ${j} sepuluh`];
+                    explanation = `Dalam jam tradisional, minit ${m} digantikan dengan perkataan ${mText[m]}.`;
+                } else {
+                    let pb = generateProblemSolvingText(3, 'darab');
+                    text = pb.text;
+                    answer = pb.answer;
+                    rawAns = pb.rawAns;
+                    explanation = pb.explanation;
+                }
+            } else if (year === 4) {
+                if (topic === 'darab') {
+                    let a = randInt(15, 99);
+                    let b = randInt(11, 29);
+                    rawAns = a * b;
+                    text = `${a} × ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Lakukan pendaraban 2-digit: ${a} × ${b} = ${rawAns}.`;
+                } else if (topic === 'bahagi') {
+                    let b = randInt(4, 9);
+                    let ans = randInt(100, 240);
+                    let prod = ans * b;
+                    rawAns = ans;
+                    text = `${prod} ÷ ${b}`;
+                    answer = `${rawAns}`;
+                    explanation = `Lakukan pembahagian bentuk lazim: ${prod} ÷ ${b} = ${rawAns}.`;
+                } else if (topic === 'pecahan') {
+                    let d = [5, 6, 8, 10][randInt(0, 3)];
+                    let a = randInt(1, 2);
+                    let b = randInt(1, 2);
+                    text = `${a}/${d} + ${b}/${d} = ?`;
+                    answer = `${a + b}/${d}`;
+                    options = [`${a + b}/${d}`, `${a + b}/${d * 2}`, `${a}/${d}`, `1/${d}`];
+                    explanation = `Memandangkan penyebutnya sama, tambahkan pengangka sahaja: ${a} + ${b} = ${a + b}. Jawapan: ${a + b}/${d}.`;
+                } else if (topic === 'peratus') {
+                    let rates = [10, 20, 25, 50];
+                    let prc = rates[randInt(0, 3)];
+                    let val = [100, 200, 300, 400][randInt(0, 3)];
+                    rawAns = (prc / 100) * val;
+                    text = `Berapakah nilai bagi ${prc}% daripada ${val}?`;
+                    answer = `${rawAns}`;
+                    explanation = `${prc}% bersamaan ${prc}/100. Maka, ${prc}/100 × ${val} = ${rawAns}.`;
+                } else if (topic === 'masa') {
+                    let mula = randInt(1, 6);
+                    let tempoh = randInt(1, 4);
+                    text = `Bas memulakan perjalanan dari Kuala Lumpur pada pukul ${mula}:15 pagi. Jika perjalanan mengambil masa selama ${tempoh} jam, pukul berapakah bas itu sampai?`;
+                    answer = `Pukul ${mula + tempoh}:15 pagi`;
+                    options = [`Pukul ${mula + tempoh}:15 pagi`, `Pukul ${mula + tempoh}:00 pagi`, `Pukul ${mula + tempoh + 1}:15 pagi`, `Pukul ${mula + tempoh - 1}:45 pagi`];
+                    explanation = `Waktu mula ditambahkan tempoh perjalanan: ${mula}:15 pagi + ${tempoh} jam = ${mula + tempoh}:15 pagi.`;
+                } else if (topic === 'wang') {
+                    let a = randInt(300, 900);
+                    let b = randInt(50, 199);
+                    rawAns = a - b;
+                    text = `Kira RM${a} ditolak RM${b}.`;
+                    answer = `RM${rawAns}`;
+                    explanation = `Selesaikan operasi tolak: RM${a} - RM${b} = RM${rawAns}.`;
+                    unit = "RM";
+                    unitPosition = "prefix";
+                } else {
+                    let pb = generateProblemSolvingText(4, 'bahagi');
+                    text = pb.text;
+                    answer = pb.answer;
+                    rawAns = pb.rawAns;
+                    explanation = pb.explanation;
+                }
+            } else if (year === 5) {
+                if (topic === 'pecahan') {
+                    let choice = randInt(1, 2);
+                    if (choice === 1) {
+                        text = `1/2 + 1/4 = ?`;
+                        answer = `3/4`;
+                        options = [`3/4`, `2/4`, `2/6`, `1/2`];
+                        explanation = `Samakan penyebut terlebih dahulu dengan mendarabkan 1/2 dengan 2: 2/4 + 1/4 = 3/4.`;
+                    } else {
+                        text = `3/4 - 1/2 = ?`;
+                        answer = `1/4`;
+                        options = [`1/4`, `2/4`, `1/2`, `3/8`];
+                        explanation = `Tukarkan 1/2 kepada penyebut 4: 3/4 - 2/4 = 1/4.`;
+                    }
+                } else if (topic === 'peratus') {
+                    let prc = [15, 30, 40, 60][randInt(0, 3)];
+                    let val = [200, 300, 500][randInt(0, 2)];
+                    rawAns = (prc / 100) * val;
+                    text = `Hitungkan ${prc}% daripada ${val} buah rumah.`;
+                    answer = `${rawAns}`;
+                    explanation = `${prc}/100 × ${val} = ${rawAns}.`;
+                } else if (topic === 'wang') {
+                    let kos = [200, 400, 600, 1000][randInt(0, 3)];
+                    let disc = [10, 20, 30][randInt(0, 2)];
+                    let potongan = (disc / 100) * kos;
+                    rawAns = kos - potongan;
+                    text = `Sebuah peranti berharga RM${kos} diberikan diskaun sebanyak ${disc}%. Berapakah harga jualannya?`;
+                    answer = `RM${rawAns}`;
+                    explanation = `Potongan diskaun: RM${potongan}. Harga baharu: RM${kos} - RM${potongan} = RM${rawAns}.`;
+                    unit = "RM";
+                    unitPosition = "prefix";
+                } else if (topic === 'penyelesaian') {
+                    let pb = generateProblemSolvingText(5, 'tambah');
+                    text = pb.text;
+                    answer = pb.answer;
+                    rawAns = pb.rawAns;
+                    explanation = pb.explanation;
+                } else if (topic === 'masa') {
+                    let hari = randInt(2, 5);
+                    let jam = randInt(1, 23);
+                    rawAns = (hari * 24) + jam;
+                    text = `Tukarkan ${hari} hari ${jam} jam kepada unit jam sahaja.`;
+                    answer = `${rawAns} jam`;
+                    explanation = `Satu hari mempunyai 24 jam. (${hari} × 24) + ${jam} = ${rawAns} jam.`;
+                    unit = " jam";
+                    unitPosition = "suffix";
+                } else {
+                    let a = randInt(25, 99);
+                    let b = randInt(15, 30);
+                    rawAns = a * b;
+                    text = `Syarikat XYZ mengedar ${a} bungkusan makanan sehari. Kira jumlah bungkusan makanan yang diedarkan dalam tempoh ${b} hari.`;
+                    answer = `${rawAns}`;
+                    explanation = `Operasi darab: ${a} × ${b} = ${rawAns}.`;
+                }
+            } else if (year === 6) {
+                if (topic === 'pecahan') {
+                    text = `1 1/2 + 1 1/4 = ?`;
+                    answer = `2 3/4`;
+                    options = [`2 3/4`, `2 1/2`, `3 1/4`, `2 2/3`];
+                    explanation = `Tambahkan nombor bulat (1 + 1 = 2) dan samakan penyebut pecahan (2/4 + 1/4 = 3/4). Hasil gabungan: 2 3/4.`;
+                } else if (topic === 'peratus') {
+                    let kos = [100, 150, 200, 300][randInt(0, 3)];
+                    let taxRate = 6;
+                    let taxVal = (taxRate / 100) * kos;
+                    let total = kos + taxVal;
+                    answer = `RM${total.toFixed(2)}`;
+                    text = `Harga sebuah kerusi meja ialah RM${kos}. Berapakah harga baharu yang perlu dibayar selepas ditambah cukai SST sebanyak ${taxRate}%?`;
+                    options = [`RM${total.toFixed(2)}`, `RM${(total + 5).toFixed(2)}`, `RM${(kos - taxVal).toFixed(2)}`, `RM${(kos + 10).toFixed(2)}`];
+                    explanation = `Nilai Cukai SST: 6% daripada RM${kos} = RM${taxVal.toFixed(2)}. Jumlah bayaran: RM${kos} + RM${taxVal.toFixed(2)} = RM${total.toFixed(2)}.`;
+                } else if (topic === 'wang') {
+                    let kos = [600, 800, 1000, 1200][randInt(0, 3)];
+                    let untung = [10, 15, 20, 25][randInt(0, 3)];
+                    let untungVal = (untung / 100) * kos;
+                    rawAns = kos + untungVal;
+                    text = `Harga kos bagi sebuah komputer ialah RM${kos}. Kedai menjualnya semula untuk memperoleh kadar untung sebanyak ${untung}%. Berapakah harga jualannya?`;
+                    answer = `RM${rawAns}`;
+                    explanation = `Keuntungan dikira: ${untung}% daripada RM${kos} = RM${untungVal}. Harga jualan: RM${kos} + RM${untungVal} = RM${rawAns}.`;
+                    unit = "RM";
+                    unitPosition = "prefix";
+                } else if (topic === 'masa') {
+                    let novel = randInt(3, 6);
+                    let hari = novel * 7;
+                    text = `Encik Ahmad meluangkan tempoh masa selama ${novel} minggu untuk menyiapkan latihan fizikalnya. Berapakah jumlah HARI yang telah dilaluinya?`;
+                    answer = `${hari} hari`;
+                    explanation = `Kerana 1 minggu = 7 hari, kita lakukan operasi darab: ${novel} × 7 = ${hari} hari.`;
+                    unit = " hari";
+                    unitPosition = "suffix";
+                } else if (topic === 'penyelesaian') {
+                    let r = 2;
+                    let b = 5;
+                    let mult = [3, 4, 6, 8][randInt(0, 3)];
+                    let redCount = r * mult;
+                    let totalCount = (r + b) * mult;
+                    text = `Nisbah belon merah kepada belon biru di taman permainan ialah 2:5. Sekiranya terdapat ${redCount} belon merah, berapakah JUMLAH keseluruhan belon di taman tersebut?`;
+                    answer = `${totalCount}`;
+                    explanation = `Nisbah Merah : Biru = 2 : 5. Merah = ${redCount} (iaitu 2 × ${mult}). Jadi, gandaan nisbah ialah ${mult}. Jumlah belon = (2 + 5) × ${mult} = ${totalCount}.`;
+                } else {
+                    let pb = generateProblemSolvingText(6, 'darab');
+                    text = pb.text;
+                    answer = pb.answer;
+                    rawAns = pb.rawAns;
+                    explanation = pb.explanation;
+                }
+            }
 
-                <div className="space-y-6">
-                  <div>
-                    <div className="text-lg md:text-xl font-extrabold mb-3">Topik Matematik</div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      {TOPICS.map(topic => (
-                        <button
-                          key={topic.id}
-                          onClick={() => setSettings(s => ({ ...s, topic: topic.id }))}
-                          className={`rounded-3xl p-4 border transition-all shadow-sm ${
-                            settings.topic === topic.id
-                              ? 'bg-gradient-to-br from-brand-purple to-brand-blue text-white border-transparent scale-[1.02]'
-                              : 'bg-white border-slate-200 hover:bg-slate-50'
-                          }`}
-                        >
-                          <div className="text-3xl mb-2">{topic.icon}</div>
-                          <div className="font-black text-lg">{topic.label}</div>
+            return {
+                text,
+                answer,
+                explanation,
+                rawAns,
+                unit,
+                unitPosition,
+                options,
+                id: `${year}_${topic}_${text.substring(0, 25).replace(/\s+/g, '')}`
+            };
+        }
+
+        function formatQuestionToSession(baseQ, formatType) {
+            let q = {
+                id: baseQ.id,
+                type: formatType,
+                questionText: baseQ.text,
+                correctAnswer: baseQ.answer,
+                explanation: baseQ.explanation,
+                options: []
+            };
+
+            if (formatType === 'mcq') {
+                let optionsSet = new Set();
+                optionsSet.add(baseQ.answer);
+
+                if (baseQ.options) {
+                    baseQ.options.forEach(o => optionsSet.add(o));
+                } else {
+                    let raw = baseQ.rawAns;
+                    let unit = baseQ.unit || "";
+                    let unitPos = baseQ.unitPosition || "suffix";
+
+                    let attempts = 0;
+                    while (optionsSet.size < 4 && attempts < 100) {
+                        attempts++;
+                        let diff = randInt(1, 10);
+                        let sign = Math.random() > 0.5 ? 1 : -1;
+                        let fakeVal = raw + (sign * diff);
+                        if (fakeVal <= 0) fakeVal = raw + diff + 2;
+
+                        let fakeStr = "";
+                        if (unitPos === 'prefix') {
+                            fakeStr = `${unit}${fakeVal}`;
+                        } else {
+                            fakeStr = `${fakeVal}${unit}`;
+                        }
+                        optionsSet.add(fakeStr);
+                    }
+                }
+                q.options = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+            } else if (formatType === 'tf') {
+                let isTrue = Math.random() > 0.5;
+                let displayAns = baseQ.answer;
+
+                if (!isTrue) {
+                    if (baseQ.options) {
+                        let wrongOptions = baseQ.options.filter(o => o !== baseQ.answer);
+                        displayAns = wrongOptions[randInt(0, wrongOptions.length - 1)] || "Salah";
+                    } else {
+                        let raw = baseQ.rawAns;
+                        let unit = baseQ.unit || "";
+                        let unitPos = baseQ.unitPosition || "suffix";
+                        let diff = randInt(1, 5);
+                        let fakeVal = raw + (Math.random() > 0.5 ? diff : -diff);
+                        if (fakeVal <= 0) fakeVal = raw + diff + 1;
+                        
+                        if (unitPos === 'prefix') {
+                            displayAns = `${unit}${fakeVal}`;
+                        } else {
+                            displayAns = `${fakeVal}${unit}`;
+                        }
+                    }
+                }
+
+                q.questionText = `Adakah penyataan matematik ini betul?\n\n"${baseQ.text} = ${displayAns}"`;
+                q.correctAnswer = isTrue ? "Benar" : "Salah";
+                q.options = ["Benar", "Salah"];
+            } else {
+                q.options = [];
+            }
+
+            return q;
+        }
+
+        /* ==================================================
+           SISTEM PENJANAAN SESI KUIZ (TIADA ULANGAN)
+           ================================================== */
+        function startQuiz() {
+            playSound('click');
+            const year = parseInt(document.getElementById('config-year').value);
+            const countRadio = document.querySelector('input[name="config-count"]:checked');
+            const totalQs = parseInt(countRadio ? countRadio.value : 10);
+
+            const selectedTopics = [];
+            document.querySelectorAll('input[name="topic"]:checked').forEach(cb => {
+                selectedTopics.push(cb.value);
+            });
+
+            if (selectedTopics.length === 0) {
+                alert("Sila pilih sekurang-kurangnya SATU topik matematik untuk memulakan kuiz!");
+                return;
+            }
+
+            currentQuestionsList = [];
+            let uniqueIds = new Set();
+            let attempts = 0;
+            const maxAttempts = 1000; // Had maksimum percubaan bagi mencegah takat lebur gelung tak terhingga
+
+            // Memastikan janaan 100% UNIK tanpa sebarang soalan berulang
+            while (currentQuestionsList.length < totalQs && attempts < maxAttempts) {
+                attempts++;
+                let randomTopic = selectedTopics[randInt(0, selectedTopics.length - 1)];
+                let baseQ = getBaseQuestion(year, randomTopic);
+
+                if (!uniqueIds.has(baseQ.id)) {
+                    uniqueIds.add(baseQ.id);
+
+                    let formats = ['mcq', 'fill', 'tf'];
+                    let chosenFormat = formats[randInt(0, formats.length - 1)];
+
+                    let formattedQ = formatQuestionToSession(baseQ, chosenFormat);
+                    formattedQ.topic = randomTopic === 'penyelesaian' ? 'Penyelesaian Masalah' : randomTopic;
+                    currentQuestionsList.push(formattedQ);
+                }
+            }
+
+            // Sekiranya variasi tidak mencukupi kerana topik yang dipilih terlampau sedikit,
+            // sistem akan melaraskan bilangan soalan secara pintar daripada membenarkan soalan berulang
+            if (currentQuestionsList.length < totalQs) {
+                alert(`Sistem melaraskan sesi kuiz ini kepada ${currentQuestionsList.length} soalan unik yang berbeza bagi menghalang soalan berulang.`);
+            }
+
+            currentQuestionIndex = 0;
+            quizScore = 0;
+            elapsedSeconds = 0;
+
+            state.quizSession = {
+                year: year,
+                topics: selectedTopics.map(t => t === 'penyelesaian' ? 'Penyelesaian Masalah' : t),
+                totalQs: currentQuestionsList.length
+            };
+
+            startTimer();
+            showSection('quiz-section');
+            renderQuestion();
+        }
+
+        function exitQuizMidway() {
+            playSound('click');
+            if (confirm("Adakah anda pasti mahu keluar dari kuiz ini? Kemajuan semasa anda tidak akan disimpan.")) {
+                stopTimer();
+                showDashboard();
+            }
+        }
+
+        /* ==================================================
+           PEMASA (TIMER)
+           ================================================== */
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('quiz-timer').innerText = "00:00";
+            
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                let min = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+                let sec = String(elapsedSeconds % 60).padStart(2, '0');
+                document.getElementById('quiz-timer').innerText = `${min}:${sec}`;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        /* ==================================================
+           ANTARAMUKA KUIZ & PAPARAN SOALAN
+           ================================================== */
+        function renderQuestion() {
+            const currentQ = currentQuestionsList[currentQuestionIndex];
+            
+            const feedbackAlert = document.getElementById('feedback-alert');
+            feedbackAlert.classList.add('hidden');
+
+            document.getElementById('quiz-current-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('quiz-total-num').innerText = currentQuestionsList.length;
+            document.getElementById('quiz-score').innerText = quizScore;
+            
+            let progress = ((currentQuestionIndex) / currentQuestionsList.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+
+            const badge = document.getElementById('question-topic-badge');
+            badge.innerText = currentQ.topic.toUpperCase();
+
+            document.getElementById('question-text').innerText = currentQ.questionText;
+
+            const answerContainer = document.getElementById('answer-container');
+            answerContainer.innerHTML = '';
+
+            if (currentQ.type === 'mcq' || currentQ.type === 'tf') {
+                const gridClass = currentQ.type === 'tf' ? 'grid grid-cols-2 gap-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                let html = `<div class="${gridClass}">`;
+                
+                currentQ.options.forEach((opt, idx) => {
+                    html += `
+                        <button onclick="checkAnswer('${opt}', this)" class="btn-playful py-4 px-6 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-left font-semibold text-lg rounded-2xl border-2 border-slate-200 dark:border-slate-700 shadow-sm transition">
+                            <span class="inline-block w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-center leading-8 mr-2 text-sm text-slate-500 font-bold">${String.fromCharCode(65 + idx)}</span>
+                            <span>${opt}</span>
                         </button>
-                      ))}
+                    `;
+                });
+                html += '</div>';
+                answerContainer.innerHTML = html;
+            } else if (currentQ.type === 'fill') {
+                answerContainer.innerHTML = `
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="fill-answer" class="flex-1 px-5 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-lg font-bold focus:outline-none focus:border-blue-500" placeholder="Tulis jawapan anda di sini...">
+                        <button onclick="checkFillAnswer()" class="btn-playful px-8 py-4 bg-blue-500 hover:bg-blue-600 text-white font-fun font-bold text-lg rounded-2xl shadow-md">
+                            Hantar 🚀
+                        </button>
                     </div>
-                  </div>
-
-                  <div>
-                    <div className="text-lg md:text-xl font-extrabold mb-3">Tahap Kesukaran</div>
-                    <div className="flex flex-wrap gap-3">
-                      {LEVELS.map(level => (
-                        <PillButton
-                          key={level.id}
-                          active={settings.level === level.id}
-                          onClick={() => setSettings(s => ({ ...s, level: level.id }))}
-                          color="pink"
-                        >
-                          {level.label}
-                        </PillButton>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-lg md:text-xl font-extrabold mb-3">Bilangan Soalan</div>
-                    <div className="flex flex-wrap gap-3">
-                      {QUESTION_COUNTS.map(count => (
-                        <PillButton
-                          key={count}
-                          active={settings.count === count}
-                          onClick={() => setSettings(s => ({ ...s, count }))}
-                          color="yellow"
-                        >
-                          {count} soalan
-                        </PillButton>
-                      ))}
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={startGame}
-                    className="w-full md:w-auto px-8 py-4 rounded-3xl bg-gradient-to-r from-brand-orange to-brand-pink text-white text-xl md:text-2xl font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition"
-                  >
-                    Mula Sekarang 🚀
-                  </button>
-                </div>
-              </Card>
-
-              <div className="space-y-5">
-                <Card className="p-5 md:p-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-11 h-11 rounded-2xl bg-brand-mint flex items-center justify-center text-xl">
-                      🏆
-                    </div>
-                    <h3 className="title-font text-2xl font-extrabold">Rekod Terbaik</h3>
-                  </div>
-
-                  {bestRecord ? (
-                    <div className="space-y-2 text-base md:text-lg font-bold">
-                      <div className="flex justify-between">
-                        <span>Markah</span>
-                        <span className="text-brand-purple font-black">{bestRecord.percent}%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Masa</span>
-                        <span className="text-brand-blue font-black">{formatTime(bestRecord.time)}</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-slate-500 font-bold">Belum ada rekod lagi.</div>
-                  )}
-                </Card>
-
-                <Card className="p-5 md:p-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-11 h-11 rounded-2xl bg-brand-blue flex items-center justify-center text-xl">
-                      📝
-                    </div>
-                    <h3 className="title-font text-2xl font-extrabold">Sejarah Ringkas</h3>
-                  </div>
-
-                  {history.length ? (
-                    <div className="space-y-3 max-h-72 overflow-auto scrollbar-hide">
-                      {history.map((item, idx) => (
-                        <div key={idx} className="rounded-2xl bg-slate-50 border border-slate-100 p-3">
-                          <div className="font-black text-brand-ink">
-                            {TOPICS.find(t => t.id === item.topic)?.label} - {LEVELS.find(l => l.id === item.level)?.label}
-                          </div>
-                          <div className="text-sm text-slate-600 font-bold">
-                            {item.correct}/{item.count} betul - {item.percent}% - {formatTime(item.time)}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-slate-500 font-bold">Tiada sejarah lagi.</div>
-                  )}
-                </Card>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    /******************************************************************
-     * screens/QuizScreen
-     ******************************************************************/
-    function QuizScreen({
-      currentQuestion,
-      index,
-      total,
-      correct,
-      wrong,
-      progress,
-      seconds,
-      submitAnswer,
-      goHome,
-      feedback,
-      resultPulse
-    }) {
-      const [inputDigits, setInputDigits] = useState([]);
-      const [quotientDigits, setQuotientDigits] = useState([]);
-      const [remainderDigits, setRemainderDigits] = useState([]);
-      const [focusPart, setFocusPart] = useState('quotient');
-
-      useEffect(() => {
-        setInputDigits([]);
-        setQuotientDigits([]);
-        setRemainderDigits([]);
-        setFocusPart('quotient');
-      }, [currentQuestion]);
-
-      if (!currentQuestion) return null;
-
-      const isDivision = currentQuestion.topic === 'divide';
-      const answerLength = String(currentQuestion.answer).length;
-
-      function handleDigit(d) {
-        if (feedback) return;
-
-        if (isDivision) {
-          if (focusPart === 'quotient') {
-            if (quotientDigits.length < answerLength) {
-              setQuotientDigits(prev => [...prev, d]);
-              if (quotientDigits.length + 1 >= answerLength) {
-                setFocusPart('remainder');
-              }
+                `;
+                document.getElementById('fill-answer').addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        checkFillAnswer();
+                    }
+                });
             }
-          } else {
-            if (remainderDigits.length < 2) {
-              setRemainderDigits(prev => [...prev, d]);
+        }
+
+        /* ==================================================
+           SEMAKAN JAWAPAN & MAKLUMBALAS
+           ================================================== */
+        function cleanString(str) {
+            return str.toString().toLowerCase().replace(/[^a-z0-9]/g, '').trim();
+        }
+
+        function checkFillAnswer() {
+            const userInp = document.getElementById('fill-answer').value.trim();
+            if (!userInp) return;
+            checkAnswer(userInp, null);
+        }
+
+        function checkAnswer(userAnswer, buttonElement) {
+            const currentQ = currentQuestionsList[currentQuestionIndex];
+            const isCorrect = cleanString(userAnswer) === cleanString(currentQ.correctAnswer);
+
+            const buttons = document.querySelectorAll('#answer-container button');
+            buttons.forEach(btn => btn.disabled = true);
+            const fillInp = document.getElementById('fill-answer');
+            if (fillInp) fillInp.disabled = true;
+
+            const feedbackAlert = document.getElementById('feedback-alert');
+            feedbackAlert.classList.remove('hidden');
+
+            if (isCorrect) {
+                quizScore++;
+                document.getElementById('quiz-score').innerText = quizScore;
+                playSound('correct');
+                
+                feedbackAlert.className = "p-4 rounded-2xl mb-4 text-center text-lg font-bold animate-bounce bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800";
+                feedbackAlert.innerHTML = `🎉 BETUL! Hebat sekali. <br><span class="text-sm font-normal text-slate-500">${currentQ.explanation}</span>`;
+                
+                if (buttonElement) {
+                    buttonElement.className = "btn-playful py-4 px-6 bg-emerald-100 dark:bg-emerald-950/60 border-2 border-emerald-500 text-emerald-700 dark:text-emerald-300 text-left font-semibold text-lg rounded-2xl shadow-sm transition";
+                }
+            } else {
+                playSound('wrong');
+                feedbackAlert.className = "p-4 rounded-2xl mb-4 text-center text-lg font-bold animate-shake bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800";
+                feedbackAlert.innerHTML = `❌ SALAH. Jawapan betul ialah <strong>${currentQ.correctAnswer}</strong>. <br><span class="text-sm font-normal text-slate-500">${currentQ.explanation}</span>`;
+                
+                if (buttonElement) {
+                    buttonElement.className = "btn-playful py-4 px-6 bg-red-100 dark:bg-red-950/60 border-2 border-red-500 text-red-700 dark:text-red-300 text-left font-semibold text-lg rounded-2xl shadow-sm transition";
+                }
             }
-          }
-          return;
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < currentQuestionsList.length) {
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }, 2200);
         }
 
-        if (inputDigits.length < String(currentQuestion.answer).length) {
-          setInputDigits(prev => [...prev, d]);
+        /* ==================================================
+           HALAMAN KEPUTUSAN & GANJARAN (GAMIFIKASI)
+           ================================================== */
+        function finishQuiz() {
+            stopTimer();
+            
+            const totalQs = currentQuestionsList.length;
+            const percentage = Math.round((quizScore / totalQs) * 100);
+            
+            let gred = "E";
+            let gredColorClass = "text-red-500";
+            if (percentage >= 90) { gred = "A+"; gredColorClass = "text-yellow-500 drop-shadow"; }
+            else if (percentage >= 80) { gred = "A"; gredColorClass = "text-emerald-500"; }
+            else if (percentage >= 70) { gred = "B"; gredColorClass = "text-blue-500"; }
+            else if (percentage >= 60) { gred = "C"; gredColorClass = "text-amber-500"; }
+            else if (percentage >= 50) { gred = "D"; gredColorClass = "text-orange-600"; }
+
+            let badgeEmoji = "❌";
+            let badgeName = "Tiada Lencana";
+            let badgeDesc = "Belajar lagi untuk dapatkan lencana kelulusan!";
+            
+            if (percentage >= 90) {
+                badgeEmoji = "🥇";
+                badgeName = "Lencana Emas";
+                badgeDesc = "Sangat Pintar! Anda seorang pakar matematik!";
+                playSound('fanfare');
+                triggerConfetti();
+            } else if (percentage >= 70) {
+                badgeEmoji = "🥈";
+                badgeName = "Lencana Perak";
+                badgeDesc = "Hebat! Teruskan usaha gemilang anda!";
+                playSound('fanfare');
+                triggerConfetti();
+            } else if (percentage >= 50) {
+                badgeEmoji = "🥉";
+                badgeName = "Lencana Gangsa";
+                badgeDesc = "Syabas! Anda berjaya melepasi tahap kelulusan!";
+                playSound('correct');
+            } else {
+                playSound('wrong');
+            }
+
+            const elapsedMin = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const elapsedSec = String(elapsedSeconds % 60).padStart(2, '0');
+            const timeStr = `${elapsedMin}:${elapsedSec}`;
+
+            const record = {
+                name: state.currentUser,
+                date: new Date().toISOString(),
+                year: state.quizSession.year,
+                topics: state.quizSession.topics,
+                totalQs: totalQs,
+                correct: quizScore,
+                percentage: percentage,
+                elapsed: timeStr
+            };
+
+            state.history.push(record);
+            localStorage.setItem('bijak_mat_history', JSON.stringify(state.history));
+
+            document.getElementById('res-score').innerText = `${quizScore}/${totalQs}`;
+            document.getElementById('res-percentage').innerText = `${percentage}%`;
+            document.getElementById('res-grade').innerText = gred;
+            document.getElementById('res-grade').className = `text-4xl font-black ${gredColorClass}`;
+            document.getElementById('res-time').innerText = timeStr;
+            
+            document.getElementById('res-username').innerText = state.currentUser;
+            document.getElementById('res-date').innerText = new Date().toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('res-year').innerText = state.quizSession.year;
+            document.getElementById('res-topics').innerText = state.quizSession.topics.map(t => t.toUpperCase()).join(', ');
+
+            document.getElementById('reward-badge-emoji').innerText = badgeEmoji;
+            document.getElementById('reward-badge-name').innerText = badgeName;
+            document.getElementById('reward-badge-desc').innerText = badgeDesc;
+
+            showSection('result-section');
         }
-      }
 
-      function handleDelete() {
-        if (feedback) return;
+        function triggerConfetti() {
+            const duration = 2 * 1000;
+            const end = Date.now() + duration;
 
-        if (isDivision) {
-          if (focusPart === 'remainder' && remainderDigits.length > 0) {
-            setRemainderDigits(prev => prev.slice(0, -1));
-          } else if (focusPart === 'remainder' && remainderDigits.length === 0) {
-            setFocusPart('quotient');
-            setQuotientDigits(prev => prev.slice(0, -1));
-          } else {
-            setQuotientDigits(prev => prev.slice(0, -1));
-          }
-          return;
+            (function frame() {
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
         }
 
-        setInputDigits(prev => prev.slice(0, -1));
-      }
-
-      function handleSubmit() {
-        if (feedback) return;
-
-        if (isDivision) {
-          const quotient = quotientDigits.join('');
-          const remainder = remainderDigits.join('') || '0';
-          if (!quotient) return;
-          submitAnswer({ quotient, remainder });
-          return;
+        /* ==================================================
+           BUTANG INTERAKTIF SELEPAS KUIZ
+           ================================================== */
+        function restartQuizWithSameSettings() {
+            playSound('click');
+            startQuiz();
         }
 
-        const typedNormal = [...inputDigits].reverse().join('');
-        if (!typedNormal) return;
-        submitAnswer({ value: typedNormal });
-      }
+        function goToDashboard() {
+            playSound('click');
+            showDashboard();
+        }
 
-      return (
-        <div className="min-h-screen p-4 md:p-6 math-grid-bg">
-          <div className="max-w-5xl mx-auto">
-            <div className="flex flex-col gap-4 mb-5">
-              <Card className="p-4 md:p-5">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                  <div>
-                    <div className="title-font text-2xl md:text-3xl font-extrabold text-brand-purple">
-                      Soalan {index + 1} / {total}
-                    </div>
-                    <div className="text-slate-500 font-bold">
-                      Betul: {correct} | Salah: {wrong} | Masa: {formatTime(seconds)}
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={goHome}
-                    className="px-5 py-3 rounded-2xl bg-white border border-slate-200 font-black text-slate-700 hover:bg-slate-50"
-                  >
-                    Kembali
-                  </button>
-                </div>
-
-                <div className="mt-4">
-                  <ProgressBar value={progress} />
-                </div>
-              </Card>
-            </div>
-
-            <Card className={`p-5 md:p-8 transition-all ${resultPulse ? 'animate-pop' : ''} ${feedback?.type === 'wrong' ? 'animate-shake' : ''}`}>
-              <div className="text-center mb-5">
-                <div className="title-font text-2xl md:text-4xl font-extrabold text-brand-ink">
-                  Selesaikan soalan ini
-                </div>
-              </div>
-
-              {!isDivision ? (
-                <VerticalMathQuestion question={currentQuestion} inputDigits={inputDigits} />
-              ) : (
-                <DivisionQuestion
-                  question={currentQuestion}
-                  quotientDigits={quotientDigits}
-                  remainderDigits={remainderDigits}
-                />
-              )}
-
-              {isDivision && (
-                <div className="mt-4 text-center">
-                  <span className={`inline-block px-4 py-2 rounded-full text-sm md:text-base font-black ${
-                    focusPart === 'quotient'
-                      ? 'bg-purple-100 text-purple-700'
-                      : 'bg-pink-100 text-pink-700'
-                  }`}>
-                    {focusPart === 'quotient' ? 'Sedang isi hasil bahagi' : 'Sedang isi baki'}
-                  </span>
-                </div>
-              )}
-
-              {feedback && (
-                <div className={`mt-6 rounded-2xl p-4 text-center font-black text-lg md:text-2xl ${
-                  feedback.type === 'correct'
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-rose-100 text-rose-700'
-                }`}>
-                  {feedback.text}
-                </div>
-              )}
-
-              <NumberPad
-                onDigit={handleDigit}
-                onDelete={handleDelete}
-                onSubmit={handleSubmit}
-                disabled={!!feedback}
-              />
-            </Card>
-          </div>
-        </div>
-      );
-    }
-
-    /******************************************************************
-     * screens/ResultScreen
-     ******************************************************************/
-    function ResultScreen({ settings, questions, correct, wrong, seconds, goHome, restart }) {
-      const total = questions.length || 1;
-      const percent = Math.round((correct / total) * 100);
-      const message = motivationalMessage(percent);
-      const topicLabel = TOPICS.find(t => t.id === settings.topic)?.label || '';
-      const levelLabel = LEVELS.find(l => l.id === settings.level)?.label || '';
-
-      return (
-        <div className="min-h-screen p-4 md:p-6 math-grid-bg flex items-center">
-          <div className="max-w-3xl mx-auto w-full">
-            <Card className="p-6 md:p-10 text-center animate-pop">
-              <div className="text-6xl md:text-7xl mb-3">
-                {percent >= 80 ? '🎉' : percent >= 60 ? '👏' : '🌟'}
-              </div>
-
-              <h1 className="title-font text-4xl md:text-6xl font-extrabold text-brand-purple mb-2">
-                {message}
-              </h1>
-
-              <p className="text-lg md:text-2xl font-bold text-slate-600 mb-6">
-                {topicLabel} - {levelLabel}
-              </p>
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <div className="rounded-3xl bg-emerald-50 border border-emerald-100 p-4">
-                  <div className="text-sm md:text-base font-bold text-emerald-700">Betul</div>
-                  <div className="text-3xl md:text-4xl font-black text-emerald-800">{correct}</div>
-                </div>
-
-                <div className="rounded-3xl bg-rose-50 border border-rose-100 p-4">
-                  <div className="text-sm md:text-base font-bold text-rose-700">Salah</div>
-                  <div className="text-3xl md:text-4xl font-black text-rose-800">{wrong}</div>
-                </div>
-
-                <div className="rounded-3xl bg-sky-50 border border-sky-100 p-4">
-                  <div className="text-sm md:text-base font-bold text-sky-700">Markah</div>
-                  <div className="text-3xl md:text-4xl font-black text-sky-800">{percent}%</div>
-                </div>
-
-                <div className="rounded-3xl bg-yellow-50 border border-yellow-100 p-4">
-                  <div className="text-sm md:text-base font-bold text-yellow-700">Masa</div>
-                  <div className="text-3xl md:text-4xl font-black text-yellow-800">{formatTime(seconds)}</div>
-                </div>
-              </div>
-
-              <div className="flex flex-col md:flex-row justify-center gap-4">
-                <button
-                  onClick={restart}
-                  className="px-8 py-4 rounded-3xl bg-gradient-to-r from-brand-orange to-brand-pink text-white text-xl font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition"
-                >
-                  Main Lagi 🔁
-                </button>
-
-                <button
-                  onClick={goHome}
-                  className="px-8 py-4 rounded-3xl bg-white border border-slate-200 text-brand-ink text-xl font-black shadow hover:bg-slate-50 transition"
-                >
-                  Menu Utama 🏠
-                </button>
-              </div>
-            </Card>
-          </div>
-        </div>
-      );
-    }
-
-    /******************************************************************
-     * app/App
-     ******************************************************************/
-    function App() {
-      const game = useGame();
-
-      if (game.screen === 'home') {
-        return (
-          <HomeScreen
-            settings={game.settings}
-            setSettings={game.setSettings}
-            startGame={game.startGame}
-          />
-        );
-      }
-
-      if (game.screen === 'quiz') {
-        return (
-          <QuizScreen
-            currentQuestion={game.currentQuestion}
-            index={game.index}
-            total={game.questions.length}
-            correct={game.correct}
-            wrong={game.wrong}
-            progress={game.progress}
-            seconds={game.seconds}
-            submitAnswer={game.submitAnswer}
-            goHome={game.goHome}
-            feedback={game.feedback}
-            resultPulse={game.resultPulse}
-          />
-        );
-      }
-
-      if (game.screen === 'result') {
-        return (
-          <ResultScreen
-            settings={game.settings}
-            questions={game.questions}
-            correct={game.correct}
-            wrong={game.wrong}
-            seconds={game.seconds}
-            goHome={game.goHome}
-            restart={game.startGame}
-          />
-        );
-      }
-
-      return null;
-    }
-
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
+        function resetToNewQuiz() {
+            playSound('click');
+            showDashboard();
+        }
+    </script>
 </body>
 </html>
